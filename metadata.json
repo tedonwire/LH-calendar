@@ -1,0 +1,6 @@
+{
+  "name": "청약 통합 캘린더",
+  "description": "LH 청약플러스와 청약홈의 청약일정·캘린더를 실시간으로 수집하여 한눈에 조회하고 Python/Streamlit 소스코드를 제공하는 통합 청약 대시보드",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

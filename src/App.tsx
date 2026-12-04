@@ -1,0 +1,247 @@
+import {AlertTriangle} from 'lucide-react';
+import {useCallback, useEffect, useMemo, useState} from 'react';
+import {CalendarGrid} from './components/CalendarGrid';
+import {DetailModal} from './components/DetailModal';
+import {FilterBar} from './components/FilterBar';
+import {Header, type ActiveTab} from './components/Header';
+import {PythonCodePanel} from './components/PythonCodePanel';
+import {ScheduleTable} from './components/ScheduleTable';
+import {UpcomingTimeline} from './components/UpcomingTimeline';
+import type {CalendarResponse, SubscriptionItem, SubscriptionSource} from './types/subscription';
+
+function getTodayKstParts() {
+  const now = new Date();
+  const kst = new Date(now.toLocaleString('en-US', {timeZone: 'Asia/Seoul'}));
+  const year = kst.getFullYear();
+  const month = kst.getMonth() + 1;
+  const day = kst.getDate();
+  const iso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  return {year, month, iso};
+}
+
+export default function App() {
+  const today = useMemo(() => getTodayKstParts(), []);
+  const [year, setYear] = useState(today.year);
+  const [month, setMonth] = useState(today.month);
+  const [activeTab, setActiveTab] = useState<ActiveTab>('upcoming');
+
+  const [data, setData] = useState<CalendarResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [sourceFilter, setSourceFilter] = useState<'ALL' | SubscriptionSource>('ALL');
+  const [regionFilter, setRegionFilter] = useState('ALL');
+  const [categoryFilter, setCategoryFilter] = useState('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const [selectedDate, setSelectedDate] = useState<string>(today.iso);
+  const [selectedItem, setSelectedItem] = useState<SubscriptionItem | null>(null);
+
+  const fetchCalendar = useCallback(async (targetYear: number, targetMonth: number, refresh = false) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const params = new URLSearchParams({
+        year: String(targetYear),
+        month: String(targetMonth),
+      });
+      if (refresh) params.set('refresh', '1');
+      const res = await fetch(`/api/calendar?${params.toString()}`);
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json.error || '청약 일정을 불러오지 못했습니다.');
+      }
+      setData(json as CalendarResponse);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '네트워크 오류가 발생했습니다.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchCalendar(year, month, false);
+    const targetPrefix = `${year}-${String(month).padStart(2, '0')}`;
+    if (!selectedDate.startsWith(targetPrefix)) {
+      setSelectedDate(`${targetPrefix}-01`);
+    }
+  }, [year, month, fetchCalendar]);
+
+  const handleMonthStep = (delta: number) => {
+    const d = new Date(year, month - 1 + delta, 1);
+    setYear(d.getFullYear());
+    setMonth(d.getMonth() + 1);
+  };
+
+  const handleResetTodayMonth = () => {
+    setYear(today.year);
+    setMonth(today.month);
+    setSelectedDate(today.iso);
+  };
+
+  const {availableRegions, availableCategories} = useMemo(() => {
+    const items = data?.items ?? [];
+    const categories = new Set<string>();
+    for (const item of items) {
+      if (item.category) categories.add(item.category);
+    }
+    return {
+      availableRegions: ['서울', '경기'],
+      availableCategories: Array.from(categories).sort((a, b) => a.localeCompare(b, 'ko')),
+    };
+  }, [data]);
+
+  const filteredItems = useMemo(() => {
+    const items = data?.items ?? [];
+    const kw = searchQuery.trim().toLowerCase();
+    return items.filter((item) => {
+      if (sourceFilter !== 'ALL' && item.source !== sourceFilter) return false;
+      if (regionFilter !== 'ALL' && !item.region.includes(regionFilter)) return false;
+      if (categoryFilter !== 'ALL' && item.category !== categoryFilter) return false;
+      if (kw) {
+        const hay = `${item.title} ${item.region} ${item.category} ${item.menuGroup}`.toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }
+      return true;
+    });
+  }, [data, sourceFilter, regionFilter, categoryFilter, searchQuery]);
+
+  const stats = useMemo(() => {
+    let ah = 0;
+    let lh = 0;
+    let todayCnt = 0;
+    for (const item of filteredItems) {
+      if (item.source === '청약홈') ah++;
+      else lh++;
+      if (item.date === today.iso) todayCnt++;
+    }
+    return {total: filteredItems.length, ah, lh, todayCnt};
+  }, [filteredItems, today.iso]);
+
+  const handleExportCsv = () => {
+    if (filteredItems.length === 0) return;
+    const headers = ['일정일', '출처', '지역', '공급유형', '상태', '공고/단지명', '접수/발표 기간', '원문 링크'];
+    const escapeCsv = (val: string) => `"${String(val).replace(/"/g, '""')}"`;
+    const rows = filteredItems.map((item) =>
+      [
+        item.date,
+        item.source,
+        item.region,
+        item.category,
+        item.status,
+        item.title,
+        item.period,
+        item.url,
+      ]
+        .map(escapeCsv)
+        .join(','),
+    );
+    const csvContent = '\uFEFF' + [headers.map(escapeCsv).join(','), ...rows].join('\r\n');
+    const blob = new Blob([csvContent], {type: 'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `청약통합일정_${year}_${String(month).padStart(2, '0')}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div id="top" className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+      <Header
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        onRefresh={() => fetchCalendar(year, month, true)}
+        isLoading={loading}
+      />
+
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 sm:px-6 py-6 space-y-5">
+        {activeTab !== 'python' && (
+          <FilterBar
+            year={year}
+            month={month}
+            onMonthStep={handleMonthStep}
+            onResetTodayMonth={handleResetTodayMonth}
+            sourceFilter={sourceFilter}
+            onSourceFilterChange={setSourceFilter}
+            regionFilter={regionFilter}
+            onRegionFilterChange={setRegionFilter}
+            categoryFilter={categoryFilter}
+            onCategoryFilterChange={setCategoryFilter}
+            searchQuery={searchQuery}
+            onSearchQueryChange={setSearchQuery}
+            availableRegions={availableRegions}
+            availableCategories={availableCategories}
+            onExportCsv={handleExportCsv}
+            totalCount={stats.total}
+            ahCount={stats.ah}
+            lhCount={stats.lh}
+            todayCount={stats.todayCnt}
+            fetchedAt={data?.fetchedAt}
+          />
+        )}
+
+        {data?.sourceErrors && data.sourceErrors.length > 0 && activeTab !== 'python' && (
+          <div className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+            <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+            <div>
+              {data.sourceErrors.map((err) => (
+                <div key={err.source}>
+                  <span className="font-semibold">{err.source}</span>: {err.message}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {error && activeTab !== 'python' ? (
+          <div className="border border-red-200 bg-white rounded-lg p-8 text-center space-y-3">
+            <p className="text-sm font-semibold text-red-700">{error}</p>
+            <button
+              type="button"
+              onClick={() => fetchCalendar(year, month, true)}
+              className="rounded-md bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer"
+            >
+              다시 시도
+            </button>
+          </div>
+        ) : loading && !data && activeTab !== 'python' ? (
+          <div className="border border-slate-200 bg-white rounded-lg p-6 space-y-4 animate-pulse">
+            <div className="h-5 w-48 rounded bg-slate-200" />
+            <div className="grid grid-cols-7 gap-2">
+              {Array.from({length: 14}).map((_, idx) => (
+                <div key={idx} className="h-24 rounded bg-slate-100" />
+              ))}
+            </div>
+          </div>
+        ) : activeTab === 'calendar' ? (
+          <CalendarGrid
+            year={year}
+            month={month}
+            items={filteredItems}
+            holidays={data?.holidays ?? {}}
+            selectedDate={selectedDate}
+            onSelectDate={setSelectedDate}
+            onSelectItem={setSelectedItem}
+            todayIso={today.iso}
+          />
+        ) : activeTab === 'table' ? (
+          <ScheduleTable items={filteredItems} onSelectItem={setSelectedItem} />
+        ) : activeTab === 'upcoming' ? (
+          <UpcomingTimeline items={filteredItems} todayIso={today.iso} onSelectItem={setSelectedItem} />
+        ) : (
+          <PythonCodePanel />
+        )}
+      </main>
+
+      <footer className="border-t border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-6 py-4 text-xs text-slate-500">
+          <span>데이터 출처: 한국부동산원 청약홈(applyhome.co.kr) · 한국토지주택공사 LH 청약플러스(apply.lh.or.kr)</span>
+          <span>Python · Streamlit 로컬 프로젝트 포함 (/python_streamlit)</span>
+        </div>
+      </footer>
+
+      <DetailModal item={selectedItem} onClose={() => setSelectedItem(null)} />
+    </div>
+  );
+}
