@@ -110,12 +110,18 @@ export default function App() {
     let ah = 0;
     let lh = 0;
     let todayCnt = 0;
+    let todayAh = 0;
+    let todayLh = 0;
     for (const item of filteredItems) {
       if (item.source === '청약홈') ah++;
       else lh++;
-      if (item.date === today.iso) todayCnt++;
+      if (item.date === today.iso) {
+        todayCnt++;
+        if (item.source === '청약홈') todayAh++;
+        else todayLh++;
+      }
     }
-    return {total: filteredItems.length, ah, lh, todayCnt};
+    return {total: filteredItems.length, ah, lh, todayCnt, todayAh, todayLh};
   }, [filteredItems, today.iso]);
 
   const handleExportCsv = () => {
@@ -177,6 +183,9 @@ export default function App() {
             ahCount={stats.ah}
             lhCount={stats.lh}
             todayCount={stats.todayCnt}
+            todayAhCount={stats.todayAh}
+            todayLhCount={stats.todayLh}
+            todayIso={today.iso}
             fetchedAt={data?.fetchedAt}
           />
         )}

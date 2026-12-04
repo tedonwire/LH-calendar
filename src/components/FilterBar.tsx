@@ -21,6 +21,9 @@ interface FilterBarProps {
   ahCount: number;
   lhCount: number;
   todayCount: number;
+  todayAhCount: number;
+  todayLhCount: number;
+  todayIso: string;
   fetchedAt?: string;
 }
 
@@ -44,59 +47,55 @@ export function FilterBar({
   ahCount,
   lhCount,
   todayCount,
+  todayAhCount,
+  todayLhCount,
+  todayIso,
   fetchedAt,
 }: FilterBarProps) {
   const hasFilters =
     sourceFilter !== 'ALL' || regionFilter !== 'ALL' || categoryFilter !== 'ALL' || searchQuery.trim() !== '';
 
   return (
-    <section aria-label="조회 요약 및 필터" className="space-y-4">
-      {/* 4-column summary strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 border border-slate-200 bg-white rounded-lg divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
-        <div className="px-5 py-4">
-          <div className="text-xs font-medium text-slate-500">조회된 전체 일정</div>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
-              {totalCount.toLocaleString()}
-            </span>
-            <span className="text-xs text-slate-500">건</span>
-          </div>
-        </div>
-
-        <div className="px-5 py-4">
-          <div className="text-xs font-medium text-slate-500">LH 청약플러스</div>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-bold tracking-tight text-teal-700 tabular-nums">
-              {lhCount.toLocaleString()}
-            </span>
-            <span className="text-xs text-slate-500">건 · 임대/분양 · 접수</span>
-          </div>
-        </div>
-
-        <div className="px-5 py-4">
-          <div className="text-xs font-medium text-slate-500">청약홈</div>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-bold tracking-tight text-blue-700 tabular-nums">
-              {ahCount.toLocaleString()}
-            </span>
-            <span className="text-xs text-slate-500">건 · 아파트 · 서울/경기</span>
-          </div>
-        </div>
-
-        <div className="px-5 py-4">
-          <div className="text-xs font-medium text-slate-500">오늘 일정</div>
-          <div className="mt-1 flex items-baseline justify-between gap-2">
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-bold tracking-tight text-amber-600 tabular-nums">
+    <section aria-label="조회 요약 및 필터" className="space-y-3">
+      {/* Top emphasized Today summary + secondary additive breakdown */}
+      <div className="border border-slate-200 bg-white rounded-lg overflow-hidden">
+        <div className="border-b border-blue-100 bg-blue-50/70 px-5 py-4 flex flex-wrap items-baseline justify-between gap-3">
+          <div>
+            <div className="text-xs font-semibold text-blue-800">
+              오늘 일정 ({todayIso})
+            </div>
+            <div className="mt-1 flex flex-wrap items-baseline gap-2.5 tabular-nums">
+              <span className="text-3xl font-bold tracking-tight text-blue-700">
                 {todayCount.toLocaleString()}
               </span>
-              <span className="text-xs text-slate-500">건</span>
-            </div>
-            {fetchedAt && (
-              <span className="text-[11px] text-slate-400 tabular-nums truncate">
-                기준 {fetchedAt}
+              <span className="text-sm font-semibold text-blue-900">건</span>
+              <span className="text-xs text-slate-600 ml-1">
+                청약홈 {todayAhCount.toLocaleString()}건 · LH 청약플러스 {todayLhCount.toLocaleString()}건
               </span>
-            )}
+            </div>
+          </div>
+
+          {fetchedAt && (
+            <span className="text-xs text-slate-500 tabular-nums">
+              수집 시각 {fetchedAt}
+            </span>
+          )}
+        </div>
+
+        <div className="px-5 py-2.5 bg-white flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs tabular-nums">
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-slate-500">청약홈(아파트)</span>
+            <span className="text-sm font-bold text-blue-700">{ahCount.toLocaleString()}건</span>
+          </div>
+          <span aria-hidden="true" className="text-slate-400 font-bold">+</span>
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-slate-500">LH 청약플러스(접수)</span>
+            <span className="text-sm font-bold text-teal-700">{lhCount.toLocaleString()}건</span>
+          </div>
+          <span aria-hidden="true" className="text-slate-400 font-bold">=</span>
+          <div className="flex items-baseline gap-1.5">
+            <span className="font-medium text-slate-600">조회된 전체 일정</span>
+            <span className="text-sm font-bold text-slate-900">{totalCount.toLocaleString()}건</span>
           </div>
         </div>
       </div>

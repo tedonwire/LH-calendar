@@ -217,13 +217,52 @@ def main() -> None:
     total_cnt = len(filtered_df)
     ah_cnt = int((filtered_df["source"] == "청약홈").sum()) if total_cnt else 0
     lh_cnt = int((filtered_df["source"] == "LH 청약플러스").sum()) if total_cnt else 0
-    today_cnt = int((filtered_df["date"] == today.isoformat()).sum()) if total_cnt else 0
+    today_df = filtered_df[filtered_df["date"] == today.isoformat()] if total_cnt else filtered_df
+    today_cnt = len(today_df)
+    today_ah_cnt = int((today_df["source"] == "청약홈").sum()) if today_cnt else 0
+    today_lh_cnt = int((today_df["source"] == "LH 청약플러스").sum()) if today_cnt else 0
 
-    m1, m2, m3, m4 = st.columns(4)
-    m1.metric("조회된 전체 일정", f"{total_cnt:,}건")
-    m2.metric("청약홈 (아파트)", f"{ah_cnt:,}건")
-    m3.metric("LH 청약플러스 (접수)", f"{lh_cnt:,}건")
-    m4.metric("오늘 일정", f"{today_cnt:,}건")
+    st.markdown(
+        f"""
+        <div style="border:1px solid #bfdbfe;background:#eff6ff;border-radius:10px;padding:18px 22px;margin:8px 0 10px 0;">
+            <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px;">
+                <div>
+                    <div style="font-size:13px;font-weight:700;color:#1e40af;margin-bottom:4px;">
+                        오늘 일정 ({today.isoformat()})
+                    </div>
+                    <div style="display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums;">
+                        <span style="font-size:36px;font-weight:800;line-height:1.1;color:#1d4ed8;">{today_cnt:,}</span>
+                        <span style="font-size:15px;font-weight:600;color:#1e3a8a;">건</span>
+                        <span style="font-size:13px;color:#475569;margin-left:8px;">
+                            청약홈 {today_ah_cnt:,}건 · LH 청약플러스 {today_lh_cnt:,}건
+                        </span>
+                    </div>
+                </div>
+                <div style="font-size:12px;color:#64748b;font-variant-numeric:tabular-nums;">
+                    {int(sel_year)}년 {int(sel_month):02d}월 조회 기준
+                </div>
+            </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:1px solid #e2e8f0;background:#ffffff;border-radius:8px;padding:11px 18px;margin-bottom:16px;font-variant-numeric:tabular-nums;">
+            <div style="display:flex;align-items:baseline;gap:6px;">
+                <span style="font-size:12px;color:#64748b;font-weight:500;">청약홈(아파트)</span>
+                <span style="font-size:15px;font-weight:700;color:#1d4ed8;">{ah_cnt:,}건</span>
+            </div>
+            <span style="font-size:14px;font-weight:700;color:#94a3b8;">+</span>
+            <div style="display:flex;align-items:baseline;gap:6px;">
+                <span style="font-size:12px;color:#64748b;font-weight:500;">LH 청약플러스(접수)</span>
+                <span style="font-size:15px;font-weight:700;color:#0f766e;">{lh_cnt:,}건</span>
+            </div>
+            <span style="font-size:14px;font-weight:700;color:#94a3b8;">=</span>
+            <div style="display:flex;align-items:baseline;gap:6px;">
+                <span style="font-size:12px;color:#475569;font-weight:600;">조회된 전체 일정</span>
+                <span style="font-size:16px;font-weight:800;color:#0f172a;">{total_cnt:,}건</span>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     tab_day, tab_cal, tab_list = st.tabs(["일자별 상세 보기", "월간 캘린더", "통합 일정표"])
 
