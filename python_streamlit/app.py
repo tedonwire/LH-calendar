@@ -32,6 +32,10 @@ _LH_DATA_URI = _load_logo_data_uri(
     "lh_logo.png",
     _APP_DIR.parent / "public" / "assets" / "logos" / "lh_logo.png",
 )
+_HIGHLIGHT_CHAR_DATA_URI = _load_logo_data_uri(
+    "highlight_character.png",
+    _APP_DIR.parent / "public" / "assets" / "logos" / "highlight_character.png",
+)
 
 
 def _source_logo_uri(source: str) -> str:
@@ -69,6 +73,35 @@ st.markdown(
         border-bottom: 1px solid rgba(148, 163, 184, 0.28) !important;
         box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
         backdrop-filter: blur(8px) !important;
+    }
+    section[data-testid="stMain"]::before,
+    section.main::before {
+        content: "청약 캘린더";
+        position: fixed;
+        top: 0;
+        height: 3.75rem;
+        z-index: 999991;
+        display: flex;
+        align-items: center;
+        padding-left: 1.5rem;
+        font-size: 17px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: inherit;
+        pointer-events: none;
+        white-space: nowrap;
+    }
+    section[data-testid="stMain"]:has([data-testid="stExpandSidebarButton"])::before,
+    .stApp:has([data-testid="stSidebar"][aria-expanded="false"]) section[data-testid="stMain"]::before,
+    .stApp:has([data-testid="stSidebarCollapsedControl"]) section[data-testid="stMain"]::before,
+    .stApp:has([data-testid="stSidebar"][aria-expanded="false"]) section.main::before {
+        padding-left: 3.5rem;
+    }
+    @media (max-width: 767px) {
+        section[data-testid="stMain"]::before,
+        section.main::before {
+            padding-left: 3.5rem;
+        }
     }
     .block-container,
     .stMainBlockContainer {
@@ -213,11 +246,8 @@ st.markdown(
         border-color: #99f6e4;
         color: #134e4a;
     }
-    .w10-star-mobile {
+    .w10-char-mobile {
         display: none;
-        color: #f59e0b;
-        font-size: 30px;
-        line-height: 1;
     }
     .w10-star-desktop {
         display: inline;
@@ -234,7 +264,7 @@ st.markdown(
         .w10-star-desktop {
             display: none !important;
         }
-        .w10-star-mobile {
+        .w10-char-mobile {
             display: block !important;
         }
     }
@@ -545,13 +575,18 @@ def main() -> None:
                     haystack = f"{row['title']} {row['region']}"
                     is_highlight = any(kw in haystack for kw in highlight_keywords)
                     star_desktop = '<span class="w10-star-desktop" title="주요 관심 지역">★</span>' if is_highlight else ""
-                    star_mobile = '<span class="w10-star-mobile" title="주요 관심 지역">★</span>' if is_highlight else ""
+                    char_mobile = (
+                        f'<img src="{_HIGHLIGHT_CHAR_DATA_URI}" alt="주요 관심 지역" class="w10-char-mobile" '
+                        f'style="width:52px;height:auto;object-fit:contain;" />'
+                        if (is_highlight and _HIGHLIGHT_CHAR_DATA_URI)
+                        else ""
+                    )
                     content_bg = "#fffbeb" if is_highlight else "#ffffff"
                     rows_html.append(
                         f'<div style="display:flex;align-items:stretch;border-top:1px solid #e2e8f0;background:#ffffff;">'
-                        f'<div style="width:82px;flex-shrink:0;padding:14px 10px;background:#ffffff;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;">'
+                        f'<div style="width:82px;flex-shrink:0;padding:14px 10px;background:#ffffff;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;">'
                         f'<div style="margin-top:2px;">{logo_img}</div>'
-                        f'{star_mobile}'
+                        f'{char_mobile}'
                         f'</div>'
                         f'<div style="min-width:0;flex:1;padding:14px 16px;background:{content_bg};">'
                         f'<div style="font-size:12px;color:#64748b;margin-bottom:3px;">'

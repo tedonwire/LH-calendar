@@ -156,14 +156,15 @@ export function WithinTenView({items, todayIso, onSelectItem}: WithinTenViewProp
                     const highlighted = isHighlightArea(item);
                     return (
                       <div key={item.id} className="flex items-stretch">
-                        <div className="flex flex-col items-center justify-start gap-1.5 w-20 sm:w-22 px-2.5 sm:px-3 py-4 bg-white border-r border-slate-100 shrink-0">
+                        <div className="flex flex-col items-center justify-start gap-2 w-20 sm:w-22 px-2.5 sm:px-3 py-4 bg-white border-r border-slate-100 shrink-0">
                           <div className="mt-0.5 flex items-center justify-center">
                             <SourceLogo source={item.source} size="md" />
                           </div>
                           {highlighted && (
-                            <Star
-                              className="h-8 w-8 shrink-0 fill-amber-400 text-amber-500 sm:hidden"
-                              aria-label="주요 관심 지역"
+                            <img
+                              src="/assets/logos/highlight_character.png"
+                              alt="주요 관심 지역"
+                              className="w-13 h-auto object-contain shrink-0 sm:hidden"
                             />
                           )}
                         </div>

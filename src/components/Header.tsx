@@ -20,7 +20,18 @@ const NAV_ITEMS: Array<{id: ActiveTab; label: string}> = [
 export function Header({activeTab, onTabChange, onRefresh, isLoading}: HeaderProps) {
   return (
     <header className="border-b border-slate-200/90 bg-white shadow-[0_1px_4px_rgba(15,23,42,0.06)] md:sticky md:top-0 md:z-30 md:bg-white/95 md:backdrop-blur-xs">
-      <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-end md:justify-between gap-6 px-4 sm:px-6">
+      <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-6 px-4 sm:px-6">
+        <a
+          href="#top"
+          onClick={(e) => {
+            e.preventDefault();
+            onTabChange('within10');
+          }}
+          className="text-lg font-extrabold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
+        >
+          청약 캘린더
+        </a>
+
         <nav
           aria-label="주요 메뉴"
           className="hidden md:flex items-center gap-1 p-1 rounded-lg bg-slate-100/90 border border-slate-200/80"
