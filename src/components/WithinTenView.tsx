@@ -134,18 +134,20 @@ export function WithinTenView({items, todayIso, onSelectItem}: WithinTenViewProp
                     isToday ? 'bg-blue-50/75' : 'bg-slate-50/90'
                   }`}
                 >
-                  <div className="flex items-center gap-3 tabular-nums">
-                    <span className="font-mono text-sm font-bold text-slate-900">{startDate}</span>
+                  <div className="flex items-baseline gap-2.5 tabular-nums">
                     <span
-                      className={`text-xs font-bold ${
+                      className={`text-base sm:text-[17px] font-extrabold tracking-tight ${
                         isToday
                           ? 'text-blue-700'
                           : isImminent
                             ? 'text-amber-700'
-                            : 'text-slate-600'
+                            : 'text-slate-800'
                       }`}
                     >
                       {label}
+                    </span>
+                    <span className="font-mono text-xs sm:text-[13px] font-semibold text-slate-500">
+                      {startDate}
                     </span>
                   </div>
                   <span className="text-xs font-medium text-slate-500 tabular-nums">

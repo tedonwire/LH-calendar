@@ -32,7 +32,7 @@ export function SourceLogo({source, size = 'sm'}: SourceLogoProps) {
       src={src}
       alt={`${source} 로고`}
       referrerPolicy="no-referrer"
-      className={`${heightCls} w-auto object-contain shrink-0 inline-block rounded-xs bg-white px-0.5`}
+      className={`${heightCls} w-auto object-contain shrink-0 inline-block`}
     />
   );
 }

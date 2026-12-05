@@ -19,7 +19,7 @@ const NAV_ITEMS: Array<{id: ActiveTab; label: string}> = [
 
 export function Header({activeTab, onTabChange, onRefresh, isLoading}: HeaderProps) {
   return (
-    <header className="border-b border-slate-200/90 bg-white md:sticky md:top-0 md:z-30 md:bg-white/95 md:backdrop-blur-xs">
+    <header className="border-b border-slate-200/90 bg-white shadow-[0_1px_4px_rgba(15,23,42,0.06)] md:sticky md:top-0 md:z-30 md:bg-white/95 md:backdrop-blur-xs">
       <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-6 px-4 sm:px-6">
         <a
           href="#top"

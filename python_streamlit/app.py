@@ -46,8 +46,7 @@ def _source_logo_img(source: str, height: int = 20) -> str:
     alt = html.escape(f"{source} 로고")
     return (
         f'<img src="{uri}" alt="{alt}" '
-        f'style="height:{effective_height}px;width:auto;object-fit:contain;display:inline-block;'
-        f'background:#ffffff;border-radius:3px;padding:1px 3px;" />'
+        f'style="height:{effective_height}px;width:auto;object-fit:contain;display:inline-block;" />'
     )
 
 st.set_page_config(
@@ -65,25 +64,27 @@ st.markdown(
         line.strip()
         for line in """
     <style>
-    .block-container,
-    .stMainBlockContainer {
-        padding-top: 1rem !important;
-        padding-bottom: 2rem !important;
+    header[data-testid="stHeader"],
+    [data-testid="stHeader"] {
+        border-bottom: 1px solid rgba(148, 163, 184, 0.28) !important;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+        backdrop-filter: blur(8px) !important;
     }
-    h1 {
-        margin-top: 0 !important;
-        padding-top: 0.25rem !important;
-        padding-bottom: 0.25rem !important;
-    }
+    .stApp [data-testid="stTabs"] [role="tablist"],
+    .stApp [data-testid="stTabs"] [data-baseweb="tab-list"],
+    .stApp .stTabs div[data-baseweb="tab-list"],
     div[data-baseweb="tab-list"] {
-        gap: 6px;
-        background: #f1f5f9;
-        padding: 5px;
-        border-radius: 10px;
-        border: 1px solid #e2e8f0;
-        overflow-x: auto;
-        flex-wrap: nowrap;
+        gap: 6px !important;
+        background: #f1f5f9 !important;
+        padding: 5px !important;
+        border-radius: 10px !important;
+        border: 1px solid #e2e8f0 !important;
+        overflow-x: auto !important;
+        flex-wrap: nowrap !important;
     }
+    .stApp [data-testid="stTabs"] button[role="tab"],
+    .stApp [data-testid="stTabs"] button[data-baseweb="tab"],
+    .stApp .stTabs button[data-baseweb="tab"],
     button[data-baseweb="tab"] {
         height: auto !important;
         padding: 7px 14px !important;
@@ -94,27 +95,47 @@ st.markdown(
         font-weight: 600 !important;
         font-size: 13px !important;
         white-space: nowrap !important;
-        transition: background 0.15s ease, color 0.15s ease;
+        transition: background 0.15s ease, color 0.15s ease !important;
     }
+    .stApp [data-testid="stTabs"] button[role="tab"] *,
+    .stApp [data-testid="stTabs"] button[data-baseweb="tab"] p,
+    .stApp .stTabs button[data-baseweb="tab"] p,
     button[data-baseweb="tab"] p {
         font-size: 13px !important;
         font-weight: inherit !important;
+        color: inherit !important;
         margin: 0 !important;
     }
+    .stApp [data-testid="stTabs"] button[role="tab"]:hover,
+    .stApp [data-testid="stTabs"] button[data-baseweb="tab"]:hover,
+    .stApp .stTabs button[data-baseweb="tab"]:hover,
     button[data-baseweb="tab"]:hover {
         color: #0f172a !important;
-        background: rgba(255, 255, 255, 0.7) !important;
+        background: rgba(255, 255, 255, 0.75) !important;
     }
+    .stApp [data-testid="stTabs"] button[role="tab"][aria-selected="true"],
+    .stApp [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"],
+    .stApp .stTabs button[data-baseweb="tab"][aria-selected="true"],
     button[data-baseweb="tab"][aria-selected="true"] {
         background: #ffffff !important;
         color: #1d4ed8 !important;
         font-weight: 700 !important;
         border-color: #dbeafe !important;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08) !important;
     }
+    .stApp [data-testid="stTabs"] button[role="tab"][aria-selected="true"] *,
+    .stApp [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] p {
+        color: #1d4ed8 !important;
+    }
+    .stApp [data-testid="stTabs"] [data-baseweb="tab-highlight"],
+    .stApp [data-testid="stTabs"] [data-baseweb="tab-border"],
+    .stApp .stTabs [data-baseweb="tab-highlight"],
+    .stApp .stTabs [data-baseweb="tab-border"],
     div[data-baseweb="tab-highlight"],
     div[data-baseweb="tab-border"] {
         display: none !important;
+        height: 0 !important;
+        background: transparent !important;
     }
     .cal-grid {
         display: grid;
@@ -547,9 +568,9 @@ def main() -> None:
                         f"""
                     <div style="border:1px solid rgba(226,232,240,0.95);border-radius:12px;overflow:hidden;margin-bottom:14px;background:#ffffff;box-shadow:0 1px 3px rgba(15,23,42,0.04);">
                         <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 18px;background:{hdr_bg};font-variant-numeric:tabular-nums;">
-                            <div style="display:flex;align-items:center;gap:10px;">
-                                <span style="font-family:monospace;font-size:14px;font-weight:700;color:#0f172a;">{html.escape(str(start_date_str))}</span>
-                                <span style="font-size:12px;font-weight:700;color:{dday_col};">{dday}</span>
+                            <div style="display:flex;align-items:baseline;gap:10px;">
+                                <span style="font-size:17px;font-weight:800;letter-spacing:-0.01em;color:{dday_col};">{dday}</span>
+                                <span style="font-family:monospace;font-size:13px;font-weight:600;color:#475569;">{html.escape(str(start_date_str))}</span>
                             </div>
                             <span style="font-size:12px;font-weight:600;color:#64748b;">{len(group_df):,}건 시작</span>
                         </div>
