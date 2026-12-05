@@ -56,8 +56,14 @@ st.set_page_config(
     layout="wide",
 )
 
+def _compact_html(raw: str) -> str:
+    return " ".join(line.strip() for line in raw.splitlines() if line.strip())
+
+
 st.markdown(
-    """
+    "\n".join(
+        line.strip()
+        for line in """
     <style>
     .cal-grid {
         display: grid;
@@ -150,7 +156,9 @@ st.markdown(
         }
     }
     </style>
-    """,
+    """.splitlines()
+        if line.strip()
+    ),
     unsafe_allow_html=True,
 )
 
@@ -379,7 +387,8 @@ def main() -> None:
     today_lh_cnt = int((today_df["source"] == "LH 청약플러스").sum()) if today_cnt else 0
 
     st.markdown(
-        f"""
+        _compact_html(
+            f"""
         <div style="border:1px solid rgba(226,232,240,0.95);border-radius:12px;overflow:hidden;margin:8px 0 18px 0;background:#ffffff;box-shadow:0 1px 3px rgba(15,23,42,0.04);">
             <div style="background:linear-gradient(90deg, rgba(239,246,255,0.95) 0%, rgba(240,249,255,0.5) 55%, #ffffff 100%);border-bottom:1px solid #e2e8f0;padding:18px 22px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;">
                 <div>
@@ -408,7 +417,8 @@ def main() -> None:
                 <span style="color:#334155;font-weight:600;">조회된 전체 일정 <strong style="font-size:15px;color:#0f172a;">{total_cnt:,}건</strong></span>
             </div>
         </div>
-        """,
+        """
+        ),
         unsafe_allow_html=True,
     )
 
@@ -453,7 +463,8 @@ def main() -> None:
                 content_bg = "#fffbeb" if is_highlight else "#ffffff"
                 card_border = "rgba(252,211,77,0.85)" if is_highlight else "rgba(226,232,240,0.95)"
                 st.markdown(
-                    f"""
+                    _compact_html(
+                        f"""
                     <div style="display:flex;align-items:stretch;border:1px solid {card_border};border-radius:10px;overflow:hidden;margin-bottom:10px;background:#ffffff;box-shadow:0 1px 2px rgba(15,23,42,0.03);">
                         <div style="width:82px;flex-shrink:0;padding:14px 10px;background:#ffffff;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;">
                             <div style="margin-top:2px;">{logo_img}</div>
@@ -476,7 +487,8 @@ def main() -> None:
                             </div>
                         </div>
                     </div>
-                    """,
+                    """
+                    ),
                     unsafe_allow_html=True,
                 )
 
@@ -494,7 +506,8 @@ def main() -> None:
                 src_color = "#1d4ed8" if row["source"] == "청약홈" else "#0f766e"
                 with st.container(border=True):
                     st.markdown(
-                        f"""
+                        _compact_html(
+                            f"""
                         <div style="display:flex;align-items:flex-start;gap:12px;">
                             <div style="margin-top:2px;flex-shrink:0;">{logo_img}</div>
                             <div style="min-width:0;flex:1;">
@@ -514,7 +527,8 @@ def main() -> None:
                                 </div>
                             </div>
                         </div>
-                        """,
+                        """
+                        ),
                         unsafe_allow_html=True,
                     )
 
