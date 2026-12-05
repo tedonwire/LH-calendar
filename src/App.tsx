@@ -216,7 +216,7 @@ export default function App() {
         isLoading={loading}
       />
 
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 sm:px-6 py-5 sm:py-6 space-y-4">
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 sm:px-6 pt-0 pb-6 space-y-4">
         {activeTab !== 'python' && (
           <FilterBar
             year={year}

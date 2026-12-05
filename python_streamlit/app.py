@@ -70,6 +70,17 @@ st.markdown(
         box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
         backdrop-filter: blur(8px) !important;
     }
+    .block-container,
+    .stMainBlockContainer {
+        padding-top: 4.1rem !important;
+        padding-bottom: 2rem !important;
+    }
+    .stElementContainer:has(> [data-testid="stMarkdownContainer"] style),
+    .element-container:has(> div > style) {
+        display: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
     .stApp [data-testid="stTabs"] [role="tablist"],
     .stApp [data-testid="stTabs"] [data-baseweb="tab-list"],
     .stApp .stTabs div[data-baseweb="tab-list"],
@@ -409,8 +420,6 @@ def render_calendar_html(year: int, month: int, df: pd.DataFrame, holidays: dict
 def main() -> None:
     today = date.today()
 
-    st.title("청약 캘린더")
-
     with st.sidebar:
         st.header("조회 조건")
         col_y, col_m = st.columns(2)
@@ -457,7 +466,7 @@ def main() -> None:
     st.markdown(
         _compact_html(
             f"""
-        <div style="border:1px solid rgba(226,232,240,0.95);border-radius:12px;overflow:hidden;margin:8px 0 18px 0;background:#ffffff;box-shadow:0 1px 3px rgba(15,23,42,0.04);">
+        <div style="border:1px solid rgba(226,232,240,0.95);border-radius:12px;overflow:hidden;margin:0 0 18px 0;background:#ffffff;box-shadow:0 1px 3px rgba(15,23,42,0.04);">
             <div style="background:linear-gradient(90deg, rgba(239,246,255,0.95) 0%, rgba(240,249,255,0.5) 55%, #ffffff 100%);border-bottom:1px solid #e2e8f0;padding:18px 22px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;">
                 <div>
                     <div style="font-size:12px;font-weight:700;color:#1e40af;margin-bottom:4px;">
@@ -567,12 +576,9 @@ def main() -> None:
                     _compact_html(
                         f"""
                     <div style="border:1px solid rgba(226,232,240,0.95);border-radius:12px;overflow:hidden;margin-bottom:14px;background:#ffffff;box-shadow:0 1px 3px rgba(15,23,42,0.04);">
-                        <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 18px;background:{hdr_bg};font-variant-numeric:tabular-nums;">
-                            <div style="display:flex;align-items:baseline;gap:10px;">
-                                <span style="font-size:17px;font-weight:800;letter-spacing:-0.01em;color:{dday_col};">{dday}</span>
-                                <span style="font-family:monospace;font-size:13px;font-weight:600;color:#475569;">{html.escape(str(start_date_str))}</span>
-                            </div>
-                            <span style="font-size:12px;font-weight:600;color:#64748b;">{len(group_df):,}건 시작</span>
+                        <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 12px;padding:12px 18px;background:{hdr_bg};font-variant-numeric:tabular-nums;">
+                            <span style="font-size:clamp(24px, 4.5vw, 30px);font-weight:900;line-height:1.15;letter-spacing:-0.02em;color:{dday_col};">{dday}</span>
+                            <span style="font-size:13px;font-weight:600;color:#475569;white-space:nowrap;margin-left:auto;">{len(group_df):,}건 ({html.escape(str(start_date_str))} 기준)</span>
                         </div>
                         {''.join(rows_html)}
                     </div>

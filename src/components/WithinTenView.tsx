@@ -130,28 +130,23 @@ export function WithinTenView({items, todayIso, onSelectItem}: WithinTenViewProp
                 className="border border-slate-200/90 bg-white rounded-xl overflow-hidden shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
               >
                 <div
-                  className={`flex items-center justify-between border-b border-slate-200/80 px-5 py-3 ${
+                  className={`flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200/80 px-5 py-3 tabular-nums ${
                     isToday ? 'bg-blue-50/75' : 'bg-slate-50/90'
                   }`}
                 >
-                  <div className="flex items-baseline gap-2.5 tabular-nums">
-                    <span
-                      className={`text-base sm:text-[17px] font-extrabold tracking-tight ${
-                        isToday
-                          ? 'text-blue-700'
-                          : isImminent
-                            ? 'text-amber-700'
-                            : 'text-slate-800'
-                      }`}
-                    >
-                      {label}
-                    </span>
-                    <span className="font-mono text-xs sm:text-[13px] font-semibold text-slate-500">
-                      {startDate}
-                    </span>
-                  </div>
-                  <span className="text-xs font-medium text-slate-500 tabular-nums">
-                    {dayItems.length.toLocaleString()}건 시작
+                  <span
+                    className={`text-2xl sm:text-[30px] font-black leading-tight tracking-tight ${
+                      isToday
+                        ? 'text-blue-700'
+                        : isImminent
+                          ? 'text-amber-700'
+                          : 'text-slate-800'
+                    }`}
+                  >
+                    {label}
+                  </span>
+                  <span className="ml-auto text-xs sm:text-[13px] font-semibold text-slate-600 whitespace-nowrap">
+                    {dayItems.length.toLocaleString()}건 ({startDate} 기준)
                   </span>
                 </div>
 
