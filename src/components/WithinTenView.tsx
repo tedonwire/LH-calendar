@@ -74,7 +74,7 @@ function comparePriority(a: SubscriptionItem, b: SubscriptionItem): number {
 export function WithinTenView({items, todayIso, onSelectItem}: WithinTenViewProps) {
   const endIso = useMemo(() => addDaysIso(todayIso, 10), [todayIso]);
 
-  const {grouped, totalStarting} = useMemo(() => {
+  const grouped = useMemo(() => {
     const deduped = new Map<string, SubscriptionItem & {startDate: string}>();
 
     for (const item of items) {
@@ -103,26 +103,11 @@ export function WithinTenView({items, todayIso, onSelectItem}: WithinTenViewProp
       list.sort(comparePriority);
     }
 
-    const sortedGroups = Array.from(byStart.entries()).sort(([a], [b]) => a.localeCompare(b));
-    return {grouped: sortedGroups, totalStarting: deduped.size};
+    return Array.from(byStart.entries()).sort(([a], [b]) => a.localeCompare(b));
   }, [items, todayIso, endIso]);
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 px-1 pt-1">
-        <div className="flex flex-wrap items-baseline gap-2.5">
-          <h2 className="text-base font-bold tracking-tight text-slate-900">
-            10일 내 청약일정
-          </h2>
-          <span className="text-xs font-semibold text-blue-700 tabular-nums">
-            {totalStarting.toLocaleString()}건
-          </span>
-        </div>
-        <p className="text-xs text-slate-500 tabular-nums">
-          {todayIso} ~ {endIso} 기간 내 접수 시작 기준
-        </p>
-      </div>
-
       {grouped.length === 0 ? (
         <div className="border border-slate-200/90 bg-white rounded-xl px-6 py-16 text-center shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
           <p className="text-sm font-semibold text-slate-700">

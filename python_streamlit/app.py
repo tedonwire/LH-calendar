@@ -65,6 +65,57 @@ st.markdown(
         line.strip()
         for line in """
     <style>
+    .block-container,
+    .stMainBlockContainer {
+        padding-top: 1rem !important;
+        padding-bottom: 2rem !important;
+    }
+    h1 {
+        margin-top: 0 !important;
+        padding-top: 0.25rem !important;
+        padding-bottom: 0.25rem !important;
+    }
+    div[data-baseweb="tab-list"] {
+        gap: 6px;
+        background: #f1f5f9;
+        padding: 5px;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+    }
+    button[data-baseweb="tab"] {
+        height: auto !important;
+        padding: 7px 14px !important;
+        border-radius: 7px !important;
+        border: 1px solid transparent !important;
+        background: transparent !important;
+        color: #475569 !important;
+        font-weight: 600 !important;
+        font-size: 13px !important;
+        white-space: nowrap !important;
+        transition: background 0.15s ease, color 0.15s ease;
+    }
+    button[data-baseweb="tab"] p {
+        font-size: 13px !important;
+        font-weight: inherit !important;
+        margin: 0 !important;
+    }
+    button[data-baseweb="tab"]:hover {
+        color: #0f172a !important;
+        background: rgba(255, 255, 255, 0.7) !important;
+    }
+    button[data-baseweb="tab"][aria-selected="true"] {
+        background: #ffffff !important;
+        color: #1d4ed8 !important;
+        font-weight: 700 !important;
+        border-color: #dbeafe !important;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+    }
+    div[data-baseweb="tab-highlight"],
+    div[data-baseweb="tab-border"] {
+        display: none !important;
+    }
     .cal-grid {
         display: grid;
         grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -402,16 +453,13 @@ def main() -> None:
                     </div>
                 </div>
             </div>
-            <div style="padding:11px 22px;background:#ffffff;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums;font-size:12px;">
-                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
-                    <span style="color:#334155;font-weight:600;">조회된 전체 일정 <strong style="font-size:15px;color:#0f172a;">{total_cnt:,}건</strong></span>
-                    <span style="font-weight:700;color:#94a3b8;">=</span>
-                    <span style="color:#64748b;">청약홈(아파트) <strong style="font-size:14px;color:#1d4ed8;">{ah_cnt:,}건</strong></span>
-                    <span style="font-weight:700;color:#94a3b8;">+</span>
-                    <span style="color:#64748b;">LH 청약플러스(접수) <strong style="font-size:14px;color:#0f766e;">{lh_cnt:,}건</strong></span>
+            <div style="padding:12px 22px;background:#ffffff;font-variant-numeric:tabular-nums;">
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;width:100%;">
+                    <span style="font-size:13px;color:#334155;font-weight:600;">조회된 전체 일정 <strong style="font-size:15px;color:#0f172a;">{total_cnt:,}건</strong></span>
+                    <span style="font-size:12px;color:#64748b;white-space:nowrap;">{int(sel_year)}년 {int(sel_month):02d}월 조회 기준</span>
                 </div>
-                <div style="font-size:12px;color:#64748b;">
-                    {int(sel_year)}년 {int(sel_month):02d}월 조회 기준
+                <div style="margin-top:3px;font-size:12px;color:#64748b;">
+                    (= 청약홈(아파트) <strong style="font-size:13px;color:#1d4ed8;">{ah_cnt:,}건</strong> + LH 청약플러스(접수) <strong style="font-size:13px;color:#0f766e;">{lh_cnt:,}건</strong>)
                 </div>
             </div>
         </div>
@@ -425,9 +473,7 @@ def main() -> None:
     )
 
     with tab_w10:
-        end_dt = today + timedelta(days=10)
         within_df = build_within_10_df(today, sources, sel_region, sel_categories, keyword)
-        st.subheader(f"10일 내 청약일정 ({today.isoformat()} ~ {end_dt.isoformat()} · {len(within_df)}건)")
         if within_df.empty:
             st.info("오늘부터 10일 이내에 새로 시작하는 서울·경기 청약 일정이 없습니다.")
         else:
@@ -448,42 +494,66 @@ def main() -> None:
                         out.append(esc)
                 return "".join(out)
 
-            for _, row in within_df.iterrows():
-                start_dt = date.fromisoformat(str(row["start_date"]))
+            for start_date_str, group_df in within_df.groupby("start_date", sort=False):
+                start_dt = date.fromisoformat(str(start_date_str))
                 diff_days = (start_dt - today).days
                 dday = "D-Day (오늘 시작)" if diff_days == 0 else f"D-{diff_days}"
-                logo_img = _source_logo_img(str(row["source"]), height=20)
-                src_color = "#1d4ed8" if row["source"] == "청약홈" else "#0f766e"
-                haystack = f"{row['title']} {row['region']}"
-                is_highlight = any(kw in haystack for kw in highlight_keywords)
-                star_desktop = '<span class="w10-star-desktop" title="주요 관심 지역">★</span>' if is_highlight else ""
-                star_mobile = '<span class="w10-star-mobile" title="주요 관심 지역">★</span>' if is_highlight else ""
-                content_bg = "#fffbeb" if is_highlight else "#ffffff"
-                card_border = "rgba(252,211,77,0.85)" if is_highlight else "rgba(226,232,240,0.95)"
+                if diff_days == 0:
+                    hdr_bg = "rgba(239,246,255,0.85)"
+                    dday_col = "#1d4ed8"
+                elif diff_days <= 3:
+                    hdr_bg = "#f8fafc"
+                    dday_col = "#b45309"
+                else:
+                    hdr_bg = "#f8fafc"
+                    dday_col = "#475569"
+
+                rows_html: list[str] = []
+                for _, row in group_df.iterrows():
+                    logo_img = _source_logo_img(str(row["source"]), height=20)
+                    src_color = "#1d4ed8" if row["source"] == "청약홈" else "#0f766e"
+                    haystack = f"{row['title']} {row['region']}"
+                    is_highlight = any(kw in haystack for kw in highlight_keywords)
+                    star_desktop = '<span class="w10-star-desktop" title="주요 관심 지역">★</span>' if is_highlight else ""
+                    star_mobile = '<span class="w10-star-mobile" title="주요 관심 지역">★</span>' if is_highlight else ""
+                    content_bg = "#fffbeb" if is_highlight else "#ffffff"
+                    rows_html.append(
+                        f'<div style="display:flex;align-items:stretch;border-top:1px solid #e2e8f0;background:#ffffff;">'
+                        f'<div style="width:82px;flex-shrink:0;padding:14px 10px;background:#ffffff;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;">'
+                        f'<div style="margin-top:2px;">{logo_img}</div>'
+                        f'{star_mobile}'
+                        f'</div>'
+                        f'<div style="min-width:0;flex:1;padding:14px 16px;background:{content_bg};">'
+                        f'<div style="font-size:12px;color:#64748b;margin-bottom:3px;">'
+                        f'<strong style="color:{src_color};">{html.escape(str(row["source"]))}</strong>'
+                        f'<span class="w10-mobile-hide"> · 시작일 {html.escape(str(row["start_date"]))}</span>'
+                        f' · {_hl(str(row["region"]))}'
+                        f' · {html.escape(str(row["menu_group"]))}'
+                        f' · {html.escape(str(row["category"]))}'
+                        f'</div>'
+                        f'<div style="font-size:15px;font-weight:700;line-height:1.4;color:#0f172a;margin-bottom:5px;">'
+                        f'{_hl(str(row["title"]))}'
+                        f'</div>'
+                        f'<div style="font-size:12px;color:#475569;font-variant-numeric:tabular-nums;">'
+                        f'{star_desktop}접수기간: {html.escape(str(row["period"]))} · '
+                        f'<a href="{html.escape(str(row["url"]))}" target="_blank" style="color:#1d4ed8;text-decoration:none;font-weight:600;">공고 페이지 열기 ↗</a>'
+                        f'</div>'
+                        f'</div>'
+                        f'</div>'
+                    )
+
                 st.markdown(
                     _compact_html(
                         f"""
-                    <div style="display:flex;align-items:stretch;border:1px solid {card_border};border-radius:10px;overflow:hidden;margin-bottom:10px;background:#ffffff;box-shadow:0 1px 2px rgba(15,23,42,0.03);">
-                        <div style="width:82px;flex-shrink:0;padding:14px 10px;background:#ffffff;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;">
-                            <div style="margin-top:2px;">{logo_img}</div>
-                            {star_mobile}
+                    <div style="border:1px solid rgba(226,232,240,0.95);border-radius:12px;overflow:hidden;margin-bottom:14px;background:#ffffff;box-shadow:0 1px 3px rgba(15,23,42,0.04);">
+                        <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 18px;background:{hdr_bg};font-variant-numeric:tabular-nums;">
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                <span style="font-family:monospace;font-size:14px;font-weight:700;color:#0f172a;">{html.escape(str(start_date_str))}</span>
+                                <span style="font-size:12px;font-weight:700;color:{dday_col};">{dday}</span>
+                            </div>
+                            <span style="font-size:12px;font-weight:600;color:#64748b;">{len(group_df):,}건 시작</span>
                         </div>
-                        <div style="min-width:0;flex:1;padding:14px 18px;background:{content_bg};">
-                            <div style="font-size:12px;color:#64748b;margin-bottom:3px;">
-                                <strong style="color:{src_color};">{html.escape(str(row['source']))}</strong>
-                                · <strong style="color:#0f172a;">{dday}</strong><span class="w10-mobile-hide"> · 시작일 {html.escape(str(row['start_date']))}</span>
-                                · {_hl(str(row['region']))}
-                                · {html.escape(str(row['menu_group']))}
-                                · {html.escape(str(row['category']))}
-                            </div>
-                            <div style="font-size:15px;font-weight:700;line-height:1.4;color:#0f172a;margin-bottom:5px;">
-                                {_hl(str(row['title']))}
-                            </div>
-                            <div style="font-size:12px;color:#475569;font-variant-numeric:tabular-nums;">
-                                {star_desktop}접수기간: {html.escape(str(row['period']))} ·
-                                <a href="{html.escape(str(row['url']))}" target="_blank" style="color:#1d4ed8;text-decoration:none;font-weight:600;">공고 페이지 열기 ↗</a>
-                            </div>
-                        </div>
+                        {''.join(rows_html)}
                     </div>
                     """
                     ),

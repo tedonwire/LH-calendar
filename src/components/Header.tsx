@@ -20,7 +20,7 @@ const NAV_ITEMS: Array<{id: ActiveTab; label: string}> = [
 export function Header({activeTab, onTabChange, onRefresh, isLoading}: HeaderProps) {
   return (
     <header className="border-b border-slate-200/90 bg-white md:sticky md:top-0 md:z-30 md:bg-white/95 md:backdrop-blur-xs">
-      <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-8 px-4 sm:px-6">
+      <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-6 px-4 sm:px-6">
         <a
           href="#top"
           onClick={(e) => {
@@ -32,7 +32,10 @@ export function Header({activeTab, onTabChange, onRefresh, isLoading}: HeaderPro
           청약 캘린더
         </a>
 
-        <nav aria-label="주요 메뉴" className="hidden md:flex h-full items-stretch gap-7">
+        <nav
+          aria-label="주요 메뉴"
+          className="hidden md:flex items-center gap-1 p-1 rounded-lg bg-slate-100/90 border border-slate-200/80"
+        >
           {NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;
             return (
@@ -40,17 +43,13 @@ export function Header({activeTab, onTabChange, onRefresh, isLoading}: HeaderPro
                 key={item.id}
                 type="button"
                 onClick={() => onTabChange(item.id)}
-                className={`relative inline-flex items-center px-0.5 text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-xs ${
-                  isActive ? 'text-blue-700 font-semibold' : 'text-slate-600 font-medium hover:text-slate-900'
+                className={`px-3.5 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                  isActive
+                    ? 'bg-white text-blue-700 font-bold shadow-xs border border-blue-100'
+                    : 'text-slate-600 font-medium border border-transparent hover:text-slate-900 hover:bg-white/60'
                 }`}
               >
                 {item.label}
-                {isActive && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-0.5 bg-blue-700 rounded-full"
-                  />
-                )}
               </button>
             );
           })}
@@ -70,7 +69,7 @@ export function Header({activeTab, onTabChange, onRefresh, isLoading}: HeaderPro
       </div>
 
       {/* Mobile navigation strip */}
-      <nav aria-label="모바일 메뉴" className="flex md:hidden border-t border-slate-100 px-4 overflow-x-auto gap-5">
+      <nav aria-label="모바일 메뉴" className="flex md:hidden border-t border-slate-100 px-3 py-2 bg-slate-50/70 overflow-x-auto gap-1.5">
         {NAV_ITEMS.map((item) => {
           const isActive = activeTab === item.id;
           return (
@@ -78,10 +77,10 @@ export function Header({activeTab, onTabChange, onRefresh, isLoading}: HeaderPro
               key={item.id}
               type="button"
               onClick={() => onTabChange(item.id)}
-              className={`py-2.5 text-xs whitespace-nowrap shrink-0 border-b-2 transition-colors ${
+              className={`px-3 py-1.5 text-xs rounded-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 isActive
-                  ? 'border-blue-700 text-blue-700 font-semibold'
-                  : 'border-transparent text-slate-600 font-medium hover:text-slate-900'
+                  ? 'bg-white text-blue-700 font-bold border border-blue-200/80 shadow-xs'
+                  : 'text-slate-600 font-medium border border-transparent hover:bg-white/70 hover:text-slate-900'
               }`}
             >
               {item.label}

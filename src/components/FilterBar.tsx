@@ -78,23 +78,23 @@ export function FilterBar({
             </div>
           </div>
 
-          <div className="flex flex-col sm:items-end gap-1 text-xs tabular-nums">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-              <span className="text-slate-700 font-medium">
+          <div className="flex flex-col gap-1 text-xs tabular-nums min-w-[260px]">
+            <div className="flex items-baseline justify-between gap-4">
+              <span className="text-slate-700 font-semibold">
                 조회된 전체 일정 <strong className="font-bold text-slate-900">{totalCount.toLocaleString()}건</strong>
               </span>
-              <span aria-hidden="true" className="text-slate-400 font-bold">=</span>
-              <span className="text-slate-500">
-                청약홈(아파트) <strong className="font-bold text-blue-700">{ahCount.toLocaleString()}건</strong>
-              </span>
-              <span aria-hidden="true" className="text-slate-400 font-bold">+</span>
-              <span className="text-slate-500">
-                LH 청약플러스(접수) <strong className="font-bold text-teal-700">{lhCount.toLocaleString()}건</strong>
+              <span className="text-slate-500 whitespace-nowrap">
+                {year}년 {String(month).padStart(2, '0')}월 조회 기준
               </span>
             </div>
-            <span className="text-[11px] text-slate-400">
-              {year}년 {String(month).padStart(2, '0')}월 조회 기준{fetchedAt ? ` · 수집 시각 ${fetchedAt}` : ''}
-            </span>
+            <div className="text-slate-500 sm:text-right">
+              (= 청약홈(아파트) <strong className="font-bold text-blue-700">{ahCount.toLocaleString()}건</strong> + LH 청약플러스(접수) <strong className="font-bold text-teal-700">{lhCount.toLocaleString()}건</strong>)
+            </div>
+            {fetchedAt && (
+              <span className="text-[11px] text-slate-400 sm:text-right">
+                수집 시각 {fetchedAt}
+              </span>
+            )}
           </div>
         </div>
 
