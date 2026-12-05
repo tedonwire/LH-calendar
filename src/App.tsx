@@ -167,7 +167,11 @@ export default function App() {
     for (const item of filteredItems) {
       if (item.source === '청약홈') ah++;
       else lh++;
-      if (item.date === today.iso) {
+      const isRolling =
+        item.title.includes('수시모집') ||
+        item.category.includes('수시모집') ||
+        item.menuGroup.includes('수시모집');
+      if (item.date === today.iso && !isRolling) {
         todayCnt++;
         if (item.source === '청약홈') todayAh++;
         else todayLh++;

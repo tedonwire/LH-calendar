@@ -10,7 +10,7 @@ interface HeaderProps {
 }
 
 const NAV_ITEMS: Array<{id: ActiveTab; label: string}> = [
-  {id: 'within10', label: '10일 내 청약일정'},
+  {id: 'within10', label: '청약일정'},
   {id: 'upcoming', label: '일자별 상세 보기'},
   {id: 'calendar', label: '월간 캘린더'},
   {id: 'table', label: '통합 일정표'},

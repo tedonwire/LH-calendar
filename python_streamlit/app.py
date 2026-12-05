@@ -181,13 +181,27 @@ header[data-testid="stHeader"]::after,
 }
 .stTabs [data-baseweb="tab-highlight"],
 .stTabs [data-baseweb="tab-border"],
+.stTabs div[data-baseweb="tab-highlight"],
+.stTabs div[data-baseweb="tab-border"],
 [data-baseweb="tab-highlight"],
 [data-baseweb="tab-border"] {
     display: none !important;
     height: 0 !important;
+    max-height: 0 !important;
+    width: 0 !important;
+    border: none !important;
     opacity: 0 !important;
     visibility: hidden !important;
     background: transparent !important;
+    background-color: transparent !important;
+}
+.stTabs [data-baseweb="tab"]::after,
+.stTabs [data-baseweb="tab"]::before,
+.stTabs [role="tab"]::after,
+.stTabs [role="tab"]::before {
+    display: none !important;
+    content: none !important;
+    border: none !important;
 }
 .cal-grid {
     display: grid;
@@ -500,7 +514,15 @@ def main() -> None:
     total_cnt = len(filtered_df)
     ah_cnt = int((filtered_df["source"] == "청약홈").sum()) if total_cnt else 0
     lh_cnt = int((filtered_df["source"] == "LH 청약플러스").sum()) if total_cnt else 0
-    today_df = filtered_df[filtered_df["date"] == today.isoformat()] if total_cnt else filtered_df
+    if total_cnt:
+        is_rolling = (
+            filtered_df["title"].astype(str).str.contains("수시모집", na=False)
+            | filtered_df["category"].astype(str).str.contains("수시모집", na=False)
+            | filtered_df["menu_group"].astype(str).str.contains("수시모집", na=False)
+        )
+        today_df = filtered_df[(filtered_df["date"] == today.isoformat()) & (~is_rolling)]
+    else:
+        today_df = filtered_df
     today_cnt = len(today_df)
     today_ah_cnt = int((today_df["source"] == "청약홈").sum()) if today_cnt else 0
     today_lh_cnt = int((today_df["source"] == "LH 청약플러스").sum()) if today_cnt else 0
@@ -541,7 +563,7 @@ def main() -> None:
     )
 
     tab_w10, tab_day, tab_cal, tab_list = st.tabs(
-        ["10일 내 청약일정", "일자별 상세 보기", "월간 캘린더", "통합 일정표"]
+        ["청약일정", "일자별 상세 보기", "월간 캘린더", "통합 일정표"]
     )
 
     with tab_w10:
