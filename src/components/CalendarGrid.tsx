@@ -1,6 +1,7 @@
 import {ExternalLink} from 'lucide-react';
 import {useMemo} from 'react';
 import type {SubscriptionItem} from '../types/subscription';
+import {SourceLogo} from './SourceLogo';
 
 interface CalendarGridProps {
   year: number;
@@ -176,14 +177,14 @@ export function CalendarGrid({
                           onSelectItem(item);
                         }}
                         title={`${item.source} · ${item.region} · ${item.category} · ${item.title}`}
-                        className={`block w-full truncate rounded px-1.5 py-1 text-left text-[11px] leading-tight transition-colors cursor-pointer ${
+                        className={`flex items-center gap-1.5 w-full rounded px-1.5 py-1 text-left text-[11px] leading-tight transition-colors cursor-pointer ${
                           isAh
                             ? 'bg-blue-50 text-blue-900 hover:bg-blue-100'
                             : 'bg-teal-50 text-teal-950 hover:bg-teal-100'
                         }`}
                       >
-                        <span className="font-semibold">{isAh ? '청' : 'LH'}</span>{' '}
-                        <span>{item.title}</span>
+                        <SourceLogo source={item.source} size="xs" />
+                        <span className="truncate">{item.title}</span>
                       </button>
                     );
                   })}
@@ -231,26 +232,33 @@ export function CalendarGrid({
                   key={item.id}
                   className="px-5 py-3.5 hover:bg-slate-50/90 transition-colors"
                 >
-                  <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
-                    <div className="flex items-center gap-1.5 min-w-0 truncate">
-                      <span className={`font-semibold ${isAh ? 'text-blue-700' : 'text-teal-700'}`}>
-                        {item.source}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>{item.region}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="truncate">{item.category}</span>
+                  <div className="flex items-start gap-2.5">
+                    <div className="mt-0.5 shrink-0">
+                      <SourceLogo source={item.source} size="sm" />
                     </div>
-                    <span className="shrink-0 font-medium text-slate-700">{item.status}</span>
-                  </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
+                        <div className="flex items-center gap-1.5 min-w-0 truncate">
+                          <span className={`font-semibold ${isAh ? 'text-blue-700' : 'text-teal-700'}`}>
+                            {item.source}
+                          </span>
+                          <span aria-hidden="true">·</span>
+                          <span>{item.region}</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="truncate">{item.category}</span>
+                        </div>
+                        <span className="shrink-0 font-medium text-slate-700">{item.status}</span>
+                      </div>
 
-                  <button
-                    type="button"
-                    onClick={() => onSelectItem(item)}
-                    className="mt-1 block w-full text-left text-sm font-semibold text-slate-900 hover:text-blue-700 transition-colors cursor-pointer"
-                  >
-                    {item.title}
-                  </button>
+                      <button
+                        type="button"
+                        onClick={() => onSelectItem(item)}
+                        className="mt-1 block w-full text-left text-sm font-semibold text-slate-900 hover:text-blue-700 transition-colors cursor-pointer"
+                      >
+                        {item.title}
+                      </button>
+                    </div>
+                  </div>
 
                   <div className="mt-1.5 flex items-center justify-between gap-2 text-xs text-slate-500 tabular-nums">
                     <span>기간: {item.period}</span>

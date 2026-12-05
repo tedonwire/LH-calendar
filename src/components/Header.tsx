@@ -1,6 +1,6 @@
 import {RefreshCw} from 'lucide-react';
 
-export type ActiveTab = 'calendar' | 'table' | 'upcoming' | 'python';
+export type ActiveTab = 'within10' | 'upcoming' | 'calendar' | 'table' | 'python';
 
 interface HeaderProps {
   activeTab: ActiveTab;
@@ -10,7 +10,8 @@ interface HeaderProps {
 }
 
 const NAV_ITEMS: Array<{id: ActiveTab; label: string}> = [
-  {id: 'upcoming', label: '일자별 상세보기'},
+  {id: 'within10', label: '10일 내 청약일정'},
+  {id: 'upcoming', label: '일자별 상세 보기'},
   {id: 'calendar', label: '월간 캘린더'},
   {id: 'table', label: '통합 일정표'},
   {id: 'python', label: 'Streamlit 코드'},
@@ -24,7 +25,7 @@ export function Header({activeTab, onTabChange, onRefresh, isLoading}: HeaderPro
           href="#top"
           onClick={(e) => {
             e.preventDefault();
-            onTabChange('upcoming');
+            onTabChange('within10');
           }}
           className="text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
         >

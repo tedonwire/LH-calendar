@@ -1,6 +1,7 @@
 import {ExternalLink, Loader2, X} from 'lucide-react';
 import {useEffect, useState} from 'react';
 import type {ApplyHomeDetailResponse, SubscriptionItem} from '../types/subscription';
+import {SourceLogo} from './SourceLogo';
 
 interface DetailModalProps {
   item: SubscriptionItem | null;
@@ -67,6 +68,7 @@ export function DetailModal({item, onClose}: DetailModalProps) {
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 bg-slate-50 px-6 py-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+              <SourceLogo source={item.source} size="sm" />
               <span className={`font-semibold ${isAh ? 'text-blue-700' : 'text-teal-700'}`}>
                 {item.source}
               </span>

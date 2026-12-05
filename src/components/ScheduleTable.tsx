@@ -1,6 +1,7 @@
 import {ArrowUpDown, ExternalLink} from 'lucide-react';
 import {useMemo, useState} from 'react';
 import type {SubscriptionItem} from '../types/subscription';
+import {SourceLogo} from './SourceLogo';
 
 interface ScheduleTableProps {
   items: SubscriptionItem[];
@@ -94,8 +95,8 @@ export function ScheduleTable({items, onSelectItem}: ScheduleTableProps) {
                     {item.date}
                   </td>
                   <td className="px-4 py-2.5 whitespace-nowrap">
-                    <span className={`font-semibold ${isAh ? 'text-blue-700' : 'text-teal-700'}`}>
-                      {item.source}
+                    <span className="inline-flex items-center" title={item.source}>
+                      <SourceLogo source={item.source} size="sm" />
                     </span>
                   </td>
                   <td className="px-4 py-2.5 text-slate-700 whitespace-nowrap">{item.region}</td>

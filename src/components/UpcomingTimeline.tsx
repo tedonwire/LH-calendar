@@ -1,6 +1,7 @@
 import {ExternalLink} from 'lucide-react';
 import {useMemo, useState} from 'react';
 import type {SubscriptionItem} from '../types/subscription';
+import {SourceLogo} from './SourceLogo';
 
 interface UpcomingTimelineProps {
   items: SubscriptionItem[];
@@ -163,25 +164,30 @@ export function UpcomingTimeline({items, todayIso, onSelectItem}: UpcomingTimeli
                         key={item.id}
                         className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-5 py-3 hover:bg-slate-50 transition-colors"
                       >
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
-                            <span className={`font-semibold ${isAh ? 'text-blue-700' : 'text-teal-700'}`}>
-                              {item.source}
-                            </span>
-                            <span aria-hidden="true">·</span>
-                            <span>{item.region}</span>
-                            <span aria-hidden="true">·</span>
-                            <span>{item.category}</span>
-                            <span aria-hidden="true">·</span>
-                            <span className="text-slate-600">{item.status}</span>
+                        <div className="flex items-start gap-3 min-w-0">
+                          <div className="mt-0.5 shrink-0">
+                            <SourceLogo source={item.source} size="md" />
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => onSelectItem(item)}
-                            className="mt-1 text-left text-sm font-semibold text-slate-900 hover:text-blue-700 hover:underline cursor-pointer"
-                          >
-                            {item.title}
-                          </button>
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+                              <span className={`font-semibold ${isAh ? 'text-blue-700' : 'text-teal-700'}`}>
+                                {item.source}
+                              </span>
+                              <span aria-hidden="true">·</span>
+                              <span>{item.region}</span>
+                              <span aria-hidden="true">·</span>
+                              <span>{item.category}</span>
+                              <span aria-hidden="true">·</span>
+                              <span className="text-slate-600">{item.status}</span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => onSelectItem(item)}
+                              className="mt-1 text-left text-sm font-semibold text-slate-900 hover:text-blue-700 hover:underline cursor-pointer"
+                            >
+                              {item.title}
+                            </button>
+                          </div>
                         </div>
 
                         <div className="flex items-center gap-4 shrink-0 text-xs text-slate-500 tabular-nums">

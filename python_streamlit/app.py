@@ -1,13 +1,54 @@
 from __future__ import annotations
 
+import base64
 import calendar
 import html
-from datetime import date
+import re
+from datetime import date, timedelta
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
 
 from scrapers import fetch_unified_calendar
+
+_APP_DIR = Path(__file__).resolve().parent
+
+
+def _load_logo_data_uri(filename: str, fallback_path: Path) -> str:
+    asset_path = _APP_DIR / "assets" / filename
+    target = asset_path if asset_path.exists() else fallback_path
+    if not target.exists():
+        return ""
+    encoded = base64.b64encode(target.read_bytes()).decode("ascii")
+    return f"data:image/png;base64,{encoded}"
+
+
+_APPLYHOME_DATA_URI = _load_logo_data_uri(
+    "applyhome_logo.png",
+    _APP_DIR.parent / "public" / "assets" / "logos" / "applyhome_logo.png",
+)
+_LH_DATA_URI = _load_logo_data_uri(
+    "lh_logo.png",
+    _APP_DIR.parent / "public" / "assets" / "logos" / "lh_logo.png",
+)
+
+
+def _source_logo_uri(source: str) -> str:
+    return _APPLYHOME_DATA_URI if source == "청약홈" else _LH_DATA_URI
+
+
+def _source_logo_img(source: str, height: int = 20) -> str:
+    uri = _source_logo_uri(source)
+    if not uri:
+        return ""
+    effective_height = max(8, round(height * 0.6)) if source == "청약홈" else height
+    alt = html.escape(f"{source} 로고")
+    return (
+        f'<img src="{uri}" alt="{alt}" '
+        f'style="height:{effective_height}px;width:auto;object-fit:contain;display:inline-block;'
+        f'background:#ffffff;border-radius:3px;padding:1px 3px;" />'
+    )
 
 st.set_page_config(
     page_title="청약 캘린더",
@@ -94,6 +135,109 @@ def load_calendar_data(year: int, month: int) -> dict:
     return fetch_unified_calendar(year, month)
 
 
+def _apply_sidebar_filters(
+    df: pd.DataFrame,
+    sources: list[str],
+    sel_region: str,
+    sel_categories: list[str],
+    keyword: str,
+) -> pd.DataFrame:
+    if df.empty:
+        return df
+    out = df.copy()
+    if sources:
+        out = out[out["source"].isin(sources)]
+    if sel_region in ("서울", "경기"):
+        out = out[out["region"].str.contains(sel_region, na=False)]
+    if sel_categories:
+        out = out[out["category"].isin(sel_categories)]
+    if keyword.strip():
+        kw = keyword.strip()
+        mask = (
+            out["title"].str.contains(kw, case=False, na=False)
+            | out["region"].str.contains(kw, case=False, na=False)
+            | out["category"].str.contains(kw, case=False, na=False)
+        )
+        out = out[mask]
+    return out
+
+
+def _sort_priority_df(df: pd.DataFrame, date_col: str | None = None) -> pd.DataFrame:
+    if df.empty:
+        return df
+    sorted_df = df.copy()
+    sorted_df["_is_nationwide_or_rolling"] = (
+        sorted_df["region"].astype(str).str.contains("전국", na=False)
+        | sorted_df["title"].astype(str).str.contains("전국|수시모집", regex=True, na=False)
+        | sorted_df["category"].astype(str).str.contains("수시모집", na=False)
+    )
+    sorted_df["_is_nationwide"] = (
+        sorted_df["region"].astype(str).str.contains("전국", na=False)
+        | sorted_df["title"].astype(str).str.contains("전국", na=False)
+    )
+    sorted_df["_is_rolling"] = (
+        sorted_df["title"].astype(str).str.contains("수시모집", na=False)
+        | sorted_df["category"].astype(str).str.contains("수시모집", na=False)
+    )
+    sort_cols = (
+        [date_col] if date_col else []
+    ) + ["_is_nationwide_or_rolling", "_is_nationwide", "_is_rolling", "source", "title"]
+    return sorted_df.sort_values(by=sort_cols, ascending=[True] * len(sort_cols))
+
+
+def _extract_start_date(period: str, fallback_date: str) -> str:
+    head = str(period or "").split("~")[0].strip().replace(".", "-")
+    m = re.search(r"\d{4}-\d{2}-\d{2}", head)
+    return m.group(0) if m else str(fallback_date)
+
+
+def build_within_10_df(
+    today_dt: date,
+    sources: list[str],
+    sel_region: str,
+    sel_categories: list[str],
+    keyword: str,
+) -> pd.DataFrame:
+    end_dt = today_dt + timedelta(days=10)
+    months_to_load = {(today_dt.year, today_dt.month), (end_dt.year, end_dt.month)}
+
+    frames: list[pd.DataFrame] = []
+    for y, m in sorted(months_to_load):
+        month_data = load_calendar_data(y, m)
+        if month_data["items"]:
+            frames.append(pd.DataFrame(month_data["items"]))
+
+    if not frames:
+        return pd.DataFrame()
+
+    combined = pd.concat(frames, ignore_index=True)
+    combined = _apply_sidebar_filters(combined, sources, sel_region, sel_categories, keyword)
+    if combined.empty:
+        return combined
+
+    combined["start_date"] = combined.apply(
+        lambda r: _extract_start_date(r.get("period", ""), r.get("date", "")),
+        axis=1,
+    )
+
+    today_iso = today_dt.isoformat()
+    end_iso = end_dt.isoformat()
+    within = combined[(combined["start_date"] >= today_iso) & (combined["start_date"] <= end_iso)].copy()
+    if within.empty:
+        return within
+
+    # 동일 공고/유형이 여러 날짜 칸에 걸쳐 중복 노출되지 않도록 시작일 기준으로 1건씩 정리
+    def _dedupe_key(row: pd.Series) -> str:
+        extra = row.get("extra") if isinstance(row.get("extra"), dict) else {}
+        if row.get("source") == "LH 청약플러스":
+            return f"LH:{extra.get('panId') or row.get('title')}"
+        return f"AH:{extra.get('pblancNo') or row.get('title')}:{row.get('category')}"
+
+    within["_dedupe_key"] = within.apply(_dedupe_key, axis=1)
+    within = within.sort_values(by=["start_date", "date"]).drop_duplicates(subset=["_dedupe_key"], keep="first")
+    return _sort_priority_df(within, date_col="start_date")
+
+
 def render_calendar_html(year: int, month: int, df: pd.DataFrame, holidays: dict[str, str]) -> str:
     cal = calendar.Calendar(firstweekday=6)
     weeks = cal.monthdayscalendar(year, month)
@@ -135,13 +279,15 @@ def render_calendar_html(year: int, month: int, df: pd.DataFrame, holidays: dict
 
             for item in items[:5]:
                 src_cls = "ah" if item["source"] == "청약홈" else "lh"
-                prefix = "[청약홈]" if item["source"] == "청약홈" else "[LH]"
+                logo_img = _source_logo_img(str(item["source"]), height=13)
                 title = html.escape(str(item["title"]))
                 url = html.escape(str(item["url"]))
                 tooltip = html.escape(f"{item['source']} · {item['region']} · {item['category']} · {item['title']}")
                 parts.append(
-                    f'<a class="cal-item {src_cls}" href="{url}" target="_blank" title="{tooltip}">'
-                    f'{prefix} {title}</a>'
+                    f'<a class="cal-item {src_cls}" href="{url}" target="_blank" title="{tooltip}" '
+                    f'style="display:flex;align-items:center;gap:5px;">'
+                    f'<span style="flex-shrink:0;display:inline-flex;">{logo_img}</span>'
+                    f'<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{title}</span></a>'
                 )
 
             if len(items) > 5:
@@ -197,22 +343,7 @@ def main() -> None:
         st.divider()
         st.caption(f"마지막 수집: {data['fetchedAt']}")
 
-    filtered_df = raw_df.copy()
-    if not filtered_df.empty:
-        if sources:
-            filtered_df = filtered_df[filtered_df["source"].isin(sources)]
-        if sel_region in ("서울", "경기"):
-            filtered_df = filtered_df[filtered_df["region"].str.contains(sel_region, na=False)]
-        if sel_categories:
-            filtered_df = filtered_df[filtered_df["category"].isin(sel_categories)]
-        if keyword.strip():
-            kw = keyword.strip()
-            mask = (
-                filtered_df["title"].str.contains(kw, case=False, na=False)
-                | filtered_df["region"].str.contains(kw, case=False, na=False)
-                | filtered_df["category"].str.contains(kw, case=False, na=False)
-            )
-            filtered_df = filtered_df[mask]
+    filtered_df = _apply_sidebar_filters(raw_df, sources, sel_region, sel_categories, keyword)
 
     total_cnt = len(filtered_df)
     ah_cnt = int((filtered_df["source"] == "청약홈").sum()) if total_cnt else 0
@@ -264,7 +395,69 @@ def main() -> None:
         unsafe_allow_html=True,
     )
 
-    tab_day, tab_cal, tab_list = st.tabs(["일자별 상세 보기", "월간 캘린더", "통합 일정표"])
+    tab_w10, tab_day, tab_cal, tab_list = st.tabs(
+        ["10일 내 청약일정", "일자별 상세 보기", "월간 캘린더", "통합 일정표"]
+    )
+
+    with tab_w10:
+        end_dt = today + timedelta(days=10)
+        within_df = build_within_10_df(today, sources, sel_region, sel_categories, keyword)
+        st.subheader(f"10일 이내 시작 예정 청약 ({today.isoformat()} ~ {end_dt.isoformat()} · {len(within_df)}건)")
+        if within_df.empty:
+            st.info("오늘부터 10일 이내에 새로 시작하는 서울·경기 청약 일정이 없습니다.")
+        else:
+            highlight_keywords = ("하남", "교산", "왕숙", "구리", "다산", "위례")
+            highlight_re = re.compile(f"({'|'.join(re.escape(k) for k in highlight_keywords)})")
+
+            def _hl(txt: str) -> str:
+                out = []
+                for p in highlight_re.split(str(txt)):
+                    if not p:
+                        continue
+                    esc = html.escape(p)
+                    if p in highlight_keywords:
+                        out.append(
+                            f'<mark style="background:rgba(102,255,102,0.65);color:#0f172a;font-weight:700;padding:0 2px;border-radius:2px;">{esc}</mark>'
+                        )
+                    else:
+                        out.append(esc)
+                return "".join(out)
+
+            for _, row in within_df.iterrows():
+                start_dt = date.fromisoformat(str(row["start_date"]))
+                diff_days = (start_dt - today).days
+                dday = "D-Day (오늘 시작)" if diff_days == 0 else f"D-{diff_days}"
+                logo_img = _source_logo_img(str(row["source"]), height=20)
+                src_color = "#1d4ed8" if row["source"] == "청약홈" else "#0f766e"
+                haystack = f"{row['title']} {row['region']}"
+                is_highlight = any(kw in haystack for kw in highlight_keywords)
+                star_html = '<span style="color:#f59e0b;margin-right:5px;" title="주요 관심 지역">★</span>' if is_highlight else ""
+                with st.container(border=True):
+                    st.markdown(
+                        f"""
+                        <div style="display:flex;align-items:flex-start;gap:12px;">
+                            <div style="margin-top:2px;flex-shrink:0;">{logo_img}</div>
+                            <div style="min-width:0;flex:1;">
+                                <div style="font-size:12px;color:#64748b;margin-bottom:2px;">
+                                    <strong style="color:{src_color};">{html.escape(str(row['source']))}</strong>
+                                    · <strong style="color:#0f172a;">{dday}</strong>
+                                    · 시작일 {html.escape(str(row['start_date']))}
+                                    · {_hl(str(row['region']))}
+                                    · {html.escape(str(row['menu_group']))}
+                                    · {html.escape(str(row['category']))}
+                                </div>
+                                <div style="font-size:15px;font-weight:700;color:#0f172a;margin-bottom:4px;">
+                                    {_hl(str(row['title']))}
+                                </div>
+                                <div style="font-size:12px;color:#475569;">
+                                    {star_html}접수기간: {html.escape(str(row['period']))} ·
+                                    <a href="{html.escape(str(row['url']))}" target="_blank" style="color:#1d4ed8;text-decoration:none;font-weight:600;">공고 페이지 열기 ↗</a>
+                                </div>
+                            </div>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
 
     with tab_day:
         if filtered_df.empty:
@@ -273,30 +466,36 @@ def main() -> None:
             avail_dates = sorted(filtered_df["date"].unique().tolist())
             default_idx = avail_dates.index(today.isoformat()) if today.isoformat() in avail_dates else 0
             chosen_date = st.selectbox("날짜 선택", avail_dates, index=default_idx)
-            day_df = filtered_df[filtered_df["date"] == chosen_date].copy()
-            day_df["_is_nationwide_or_rolling"] = (
-                day_df["region"].astype(str).str.contains("전국", na=False)
-                | day_df["title"].astype(str).str.contains("전국|수시모집", regex=True, na=False)
-                | day_df["category"].astype(str).str.contains("수시모집", na=False)
-            )
-            day_df["_is_nationwide"] = (
-                day_df["region"].astype(str).str.contains("전국", na=False)
-                | day_df["title"].astype(str).str.contains("전국", na=False)
-            )
-            day_df["_is_rolling"] = (
-                day_df["title"].astype(str).str.contains("수시모집", na=False)
-                | day_df["category"].astype(str).str.contains("수시모집", na=False)
-            )
-            day_df = day_df.sort_values(
-                by=["_is_nationwide_or_rolling", "_is_nationwide", "_is_rolling", "source", "title"],
-                ascending=[True, True, True, True, True],
-            )
+            day_df = _sort_priority_df(filtered_df[filtered_df["date"] == chosen_date])
             st.subheader(f"{chosen_date} 청약일정 ({len(day_df)}건)")
             for _, row in day_df.iterrows():
+                logo_img = _source_logo_img(str(row["source"]), height=20)
+                src_color = "#1d4ed8" if row["source"] == "청약홈" else "#0f766e"
                 with st.container(border=True):
-                    st.markdown(f"**[{row['source']}] {row['title']}**")
-                    st.caption(f"{row['region']} · {row['menu_group']} · {row['category']} · {row['status']} · {row['period']}")
-                    st.markdown(f"[공고 페이지 열기]({row['url']})")
+                    st.markdown(
+                        f"""
+                        <div style="display:flex;align-items:flex-start;gap:12px;">
+                            <div style="margin-top:2px;flex-shrink:0;">{logo_img}</div>
+                            <div style="min-width:0;flex:1;">
+                                <div style="font-size:12px;color:#64748b;margin-bottom:2px;">
+                                    <strong style="color:{src_color};">{html.escape(str(row['source']))}</strong>
+                                    · {html.escape(str(row['region']))}
+                                    · {html.escape(str(row['menu_group']))}
+                                    · {html.escape(str(row['category']))}
+                                    · {html.escape(str(row['status']))}
+                                </div>
+                                <div style="font-size:15px;font-weight:700;color:#0f172a;margin-bottom:4px;">
+                                    {html.escape(str(row['title']))}
+                                </div>
+                                <div style="font-size:12px;color:#475569;">
+                                    접수기간: {html.escape(str(row['period']))} ·
+                                    <a href="{html.escape(str(row['url']))}" target="_blank" style="color:#1d4ed8;text-decoration:none;font-weight:600;">공고 페이지 열기 ↗</a>
+                                </div>
+                            </div>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
 
     with tab_cal:
         cal_html = render_calendar_html(int(sel_year), int(sel_month), filtered_df, data["holidays"])
@@ -306,11 +505,14 @@ def main() -> None:
         if filtered_df.empty:
             st.info("선택한 조건에 해당하는 청약일정이 없습니다.")
         else:
-            display_df = filtered_df[
-                ["date", "source", "region", "menu_group", "category", "status", "title", "period", "url"]
+            table_df = filtered_df.copy()
+            table_df["logo"] = table_df["source"].apply(_source_logo_uri)
+            display_df = table_df[
+                ["date", "logo", "source", "region", "menu_group", "category", "status", "title", "period", "url"]
             ].rename(
                 columns={
                     "date": "일정일",
+                    "logo": "로고",
                     "source": "출처",
                     "region": "지역",
                     "menu_group": "공급구분",
@@ -326,10 +528,11 @@ def main() -> None:
                 use_container_width=True,
                 hide_index=True,
                 column_config={
+                    "로고": st.column_config.ImageColumn("로고", width="small"),
                     "원문 링크": st.column_config.LinkColumn("원문 링크", display_text="바로가기"),
                 },
             )
-            csv_bytes = display_df.to_csv(index=False).encode("utf-8-sig")
+            csv_bytes = display_df.drop(columns=["로고"]).to_csv(index=False).encode("utf-8-sig")
             st.download_button(
                 "CSV 파일 다운로드",
                 data=csv_bytes,

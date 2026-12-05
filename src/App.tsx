@@ -7,6 +7,7 @@ import {Header, type ActiveTab} from './components/Header';
 import {PythonCodePanel} from './components/PythonCodePanel';
 import {ScheduleTable} from './components/ScheduleTable';
 import {UpcomingTimeline} from './components/UpcomingTimeline';
+import {WithinTenView} from './components/WithinTenView';
 import type {CalendarResponse, SubscriptionItem, SubscriptionSource} from './types/subscription';
 
 function getTodayKstParts() {
@@ -23,9 +24,10 @@ export default function App() {
   const today = useMemo(() => getTodayKstParts(), []);
   const [year, setYear] = useState(today.year);
   const [month, setMonth] = useState(today.month);
-  const [activeTab, setActiveTab] = useState<ActiveTab>('upcoming');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('within10');
 
   const [data, setData] = useState<CalendarResponse | null>(null);
+  const [within10RawItems, setWithin10RawItems] = useState<SubscriptionItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -59,6 +61,37 @@ export default function App() {
     }
   }, []);
 
+  const fetchWithin10Window = useCallback(
+    async (refresh = false) => {
+      const [y, m, d] = today.iso.split('-').map(Number);
+      const endDate = new Date(Date.UTC(y, m - 1, d + 10));
+      const endYear = endDate.getUTCFullYear();
+      const endMonth = endDate.getUTCMonth() + 1;
+
+      const targets: Array<{y: number; m: number}> = [{y: today.year, m: today.month}];
+      if (endYear !== today.year || endMonth !== today.month) {
+        targets.push({y: endYear, m: endMonth});
+      }
+
+      try {
+        const responses = await Promise.all(
+          targets.map(async (t) => {
+            const params = new URLSearchParams({year: String(t.y), month: String(t.m)});
+            if (refresh) params.set('refresh', '1');
+            const res = await fetch(`/api/calendar?${params.toString()}`);
+            if (!res.ok) return [];
+            const json = (await res.json()) as CalendarResponse;
+            return json.items || [];
+          }),
+        );
+        setWithin10RawItems(responses.flat());
+      } catch {
+        // Fallback handled via primary calendar fetch
+      }
+    },
+    [today],
+  );
+
   useEffect(() => {
     fetchCalendar(year, month, false);
     const targetPrefix = `${year}-${String(month).padStart(2, '0')}`;
@@ -66,6 +99,10 @@ export default function App() {
       setSelectedDate(`${targetPrefix}-01`);
     }
   }, [year, month, fetchCalendar]);
+
+  useEffect(() => {
+    fetchWithin10Window(false);
+  }, [fetchWithin10Window]);
 
   const handleMonthStep = (delta: number) => {
     const d = new Date(year, month - 1 + delta, 1);
@@ -105,6 +142,21 @@ export default function App() {
       return true;
     });
   }, [data, sourceFilter, regionFilter, categoryFilter, searchQuery]);
+
+  const filteredWithin10Items = useMemo(() => {
+    const base = within10RawItems.length > 0 ? within10RawItems : (data?.items ?? []);
+    const kw = searchQuery.trim().toLowerCase();
+    return base.filter((item) => {
+      if (sourceFilter !== 'ALL' && item.source !== sourceFilter) return false;
+      if (regionFilter !== 'ALL' && !item.region.includes(regionFilter)) return false;
+      if (categoryFilter !== 'ALL' && item.category !== categoryFilter) return false;
+      if (kw) {
+        const hay = `${item.title} ${item.region} ${item.category} ${item.menuGroup}`.toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }
+      return true;
+    });
+  }, [within10RawItems, data, sourceFilter, regionFilter, categoryFilter, searchQuery]);
 
   const stats = useMemo(() => {
     let ah = 0;
@@ -157,7 +209,10 @@ export default function App() {
       <Header
         activeTab={activeTab}
         onTabChange={setActiveTab}
-        onRefresh={() => fetchCalendar(year, month, true)}
+        onRefresh={() => {
+          fetchCalendar(year, month, true);
+          fetchWithin10Window(true);
+        }}
         isLoading={loading}
       />
 
@@ -223,6 +278,14 @@ export default function App() {
               ))}
             </div>
           </div>
+        ) : activeTab === 'within10' ? (
+          <WithinTenView
+            items={filteredWithin10Items}
+            todayIso={today.iso}
+            onSelectItem={setSelectedItem}
+          />
+        ) : activeTab === 'upcoming' ? (
+          <UpcomingTimeline items={filteredItems} todayIso={today.iso} onSelectItem={setSelectedItem} />
         ) : activeTab === 'calendar' ? (
           <CalendarGrid
             year={year}
@@ -236,8 +299,6 @@ export default function App() {
           />
         ) : activeTab === 'table' ? (
           <ScheduleTable items={filteredItems} onSelectItem={setSelectedItem} />
-        ) : activeTab === 'upcoming' ? (
-          <UpcomingTimeline items={filteredItems} todayIso={today.iso} onSelectItem={setSelectedItem} />
         ) : (
           <PythonCodePanel />
         )}
