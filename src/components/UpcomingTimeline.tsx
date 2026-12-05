@@ -72,10 +72,10 @@ export function UpcomingTimeline({items, todayIso, onSelectItem}: UpcomingTimeli
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border border-slate-200 bg-white rounded-lg px-5 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-1 pt-1">
         <div>
-          <h2 className="text-sm font-bold text-slate-900">일자별 상세보기</h2>
-          <p className="text-xs text-slate-500">
+          <h2 className="text-base font-bold tracking-tight text-slate-900">일자별 상세 보기</h2>
+          <p className="mt-0.5 text-xs text-slate-500 tabular-nums">
             오늘({todayIso}) 기준 서울·경기 청약 접수 일정을 확인합니다. (&lsquo;전국&rsquo; 및 &lsquo;수시모집&rsquo; 공고는 하단 정렬)
           </p>
         </div>
@@ -85,7 +85,7 @@ export function UpcomingTimeline({items, todayIso, onSelectItem}: UpcomingTimeli
             aria-label="날짜 선택"
             value={chosenDate !== 'ALL' && availableDates.includes(chosenDate) ? chosenDate : 'ALL'}
             onChange={(e) => setChosenDate(e.target.value)}
-            className="h-8 rounded-md border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 tabular-nums focus:border-blue-600 focus:outline-none"
+            className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 tabular-nums focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 focus:outline-none"
           >
             <option value="ALL">전체 날짜 보기</option>
             {availableDates.map((d) => (
@@ -95,7 +95,7 @@ export function UpcomingTimeline({items, todayIso, onSelectItem}: UpcomingTimeli
             ))}
           </select>
 
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+          <div className="flex items-center gap-1 p-1 bg-slate-200/60 rounded-lg">
             {[
               {id: 'upcoming', label: '오늘 이후 전체'},
               {id: 'lh_sale', label: '분양·아파트만'},
@@ -109,7 +109,7 @@ export function UpcomingTimeline({items, todayIso, onSelectItem}: UpcomingTimeli
                   setChosenDate('ALL');
                 }}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  scope === opt.id ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                  scope === opt.id ? 'bg-white text-slate-900 shadow-xs font-semibold' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 {opt.label}
@@ -120,7 +120,7 @@ export function UpcomingTimeline({items, todayIso, onSelectItem}: UpcomingTimeli
       </div>
 
       {grouped.length === 0 ? (
-        <div className="border border-slate-200 bg-white rounded-lg px-6 py-16 text-center">
+        <div className="border border-slate-200/90 bg-white rounded-xl px-6 py-16 text-center shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
           <p className="text-sm font-semibold text-slate-700">해당 조건의 일정이 없습니다.</p>
           <p className="mt-1 text-xs text-slate-500">이달 전체 보기를 선택하거나 다른 월을 조회해 보세요.</p>
         </div>
@@ -132,11 +132,11 @@ export function UpcomingTimeline({items, todayIso, onSelectItem}: UpcomingTimeli
             return (
               <section
                 key={dateStr}
-                className="border border-slate-200 bg-white rounded-lg overflow-hidden"
+                className="border border-slate-200/90 bg-white rounded-xl overflow-hidden shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
               >
                 <div
-                  className={`flex items-center justify-between border-b border-slate-200 px-5 py-3 ${
-                    isToday ? 'bg-blue-50/70' : 'bg-slate-50'
+                  className={`flex items-center justify-between border-b border-slate-200/80 px-5 py-3 ${
+                    isToday ? 'bg-blue-50/75' : 'bg-slate-50/90'
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -144,7 +144,7 @@ export function UpcomingTimeline({items, todayIso, onSelectItem}: UpcomingTimeli
                       {dateStr}
                     </span>
                     <span
-                      className={`text-xs font-semibold tabular-nums ${
+                      className={`text-xs font-bold tabular-nums ${
                         isToday ? 'text-blue-700' : 'text-slate-600'
                       }`}
                     >
@@ -162,10 +162,10 @@ export function UpcomingTimeline({items, todayIso, onSelectItem}: UpcomingTimeli
                     return (
                       <div
                         key={item.id}
-                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-5 py-3 hover:bg-slate-50 transition-colors"
+                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-5 py-3.5 hover:bg-slate-50/80 transition-colors"
                       >
-                        <div className="flex items-start gap-3 min-w-0">
-                          <div className="mt-0.5 shrink-0">
+                        <div className="flex items-start gap-3.5 min-w-0">
+                          <div className="mt-0.5 w-16 flex justify-center shrink-0">
                             <SourceLogo source={item.source} size="md" />
                           </div>
                           <div className="min-w-0">
@@ -183,20 +183,20 @@ export function UpcomingTimeline({items, todayIso, onSelectItem}: UpcomingTimeli
                             <button
                               type="button"
                               onClick={() => onSelectItem(item)}
-                              className="mt-1 text-left text-sm font-semibold text-slate-900 hover:text-blue-700 hover:underline cursor-pointer"
+                              className="mt-1 text-left text-sm sm:text-[15px] leading-snug font-semibold text-slate-900 hover:text-blue-700 hover:underline cursor-pointer"
                             >
                               {item.title}
                             </button>
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-4 shrink-0 text-xs text-slate-500 tabular-nums">
+                        <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 shrink-0 text-xs text-slate-500 tabular-nums pl-[78px] sm:pl-0">
                           <span>{item.period}</span>
                           <a
                             href={item.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-medium text-slate-700 hover:text-blue-700 whitespace-nowrap"
+                            className="inline-flex items-center gap-1 rounded-md px-2 py-1 font-medium text-slate-700 hover:bg-slate-100 hover:text-blue-700 transition-colors whitespace-nowrap"
                           >
                             공고문 <ExternalLink className="h-3.5 w-3.5" />
                           </a>

@@ -205,7 +205,7 @@ export default function App() {
   };
 
   return (
-    <div id="top" className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+    <div id="top" className="min-h-screen flex flex-col bg-[#f6f8fb] text-slate-900">
       <Header
         activeTab={activeTab}
         onTabChange={setActiveTab}
@@ -216,7 +216,7 @@ export default function App() {
         isLoading={loading}
       />
 
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 sm:px-6 py-6 space-y-5">
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 sm:px-6 py-5 sm:py-6 space-y-5">
         {activeTab !== 'python' && (
           <FilterBar
             year={year}
@@ -246,7 +246,7 @@ export default function App() {
         )}
 
         {data?.sourceErrors && data.sourceErrors.length > 0 && activeTab !== 'python' && (
-          <div className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+          <div className="flex items-start gap-2.5 rounded-xl border border-amber-200/90 bg-amber-50/90 px-4 py-3 text-xs text-amber-900">
             <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
             <div>
               {data.sourceErrors.map((err) => (
@@ -259,22 +259,22 @@ export default function App() {
         )}
 
         {error && activeTab !== 'python' ? (
-          <div className="border border-red-200 bg-white rounded-lg p-8 text-center space-y-3">
+          <div className="border border-red-200 bg-white rounded-xl p-8 text-center space-y-3 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
             <p className="text-sm font-semibold text-red-700">{error}</p>
             <button
               type="button"
               onClick={() => fetchCalendar(year, month, true)}
-              className="rounded-md bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer"
+              className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition-colors cursor-pointer"
             >
               다시 시도
             </button>
           </div>
         ) : loading && !data && activeTab !== 'python' ? (
-          <div className="border border-slate-200 bg-white rounded-lg p-6 space-y-4 animate-pulse">
+          <div className="border border-slate-200/90 bg-white rounded-xl p-6 space-y-4 animate-pulse shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
             <div className="h-5 w-48 rounded bg-slate-200" />
-            <div className="grid grid-cols-7 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-7 gap-2.5">
               {Array.from({length: 14}).map((_, idx) => (
-                <div key={idx} className="h-24 rounded bg-slate-100" />
+                <div key={idx} className="h-24 rounded-lg bg-slate-100" />
               ))}
             </div>
           </div>
@@ -304,8 +304,8 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-6 py-4 text-xs text-slate-500">
+      <footer className="border-t border-slate-200/80 bg-white">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-4 text-xs text-slate-500">
           <span>데이터 출처: 한국부동산원 청약홈(applyhome.co.kr) · 한국토지주택공사 LH 청약플러스(apply.lh.or.kr)</span>
           <span>Python · Streamlit 로컬 프로젝트 포함 (/python_streamlit)</span>
         </div>

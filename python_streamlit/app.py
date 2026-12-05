@@ -124,6 +124,31 @@ st.markdown(
         border-color: #99f6e4;
         color: #134e4a;
     }
+    .w10-star-mobile {
+        display: none;
+        color: #f59e0b;
+        font-size: 15px;
+        line-height: 1;
+    }
+    .w10-star-desktop {
+        display: inline;
+        color: #f59e0b;
+        margin-right: 5px;
+    }
+    .w10-mobile-hide {
+        display: inline;
+    }
+    @media (max-width: 767px) {
+        .w10-mobile-hide {
+            display: none !important;
+        }
+        .w10-star-desktop {
+            display: none !important;
+        }
+        .w10-star-mobile {
+            display: block !important;
+        }
+    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -355,17 +380,19 @@ def main() -> None:
 
     st.markdown(
         f"""
-        <div style="border:1px solid #bfdbfe;background:#eff6ff;border-radius:10px;padding:18px 22px;margin:8px 0 10px 0;">
-            <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px;">
+        <div style="border:1px solid rgba(226,232,240,0.95);border-radius:12px;overflow:hidden;margin:8px 0 18px 0;background:#ffffff;box-shadow:0 1px 3px rgba(15,23,42,0.04);">
+            <div style="background:linear-gradient(90deg, rgba(239,246,255,0.95) 0%, rgba(240,249,255,0.5) 55%, #ffffff 100%);border-bottom:1px solid #e2e8f0;padding:18px 22px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;">
                 <div>
-                    <div style="font-size:13px;font-weight:700;color:#1e40af;margin-bottom:4px;">
-                        오늘 일정 ({today.isoformat()})
+                    <div style="font-size:12px;font-weight:700;color:#1e40af;margin-bottom:4px;">
+                        오늘 일정 <span style="font-family:monospace;font-weight:500;color:#2563eb;margin-left:4px;">{today.isoformat()}</span>
                     </div>
-                    <div style="display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums;">
-                        <span style="font-size:36px;font-weight:800;line-height:1.1;color:#1d4ed8;">{today_cnt:,}</span>
-                        <span style="font-size:15px;font-weight:600;color:#1e3a8a;">건</span>
-                        <span style="font-size:13px;color:#475569;margin-left:8px;">
-                            청약홈 {today_ah_cnt:,}건 · LH 청약플러스 {today_lh_cnt:,}건
+                    <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums;">
+                        <span style="font-size:34px;font-weight:800;line-height:1;letter-spacing:-0.02em;color:#1d4ed8;">{today_cnt:,}</span>
+                        <span style="font-size:14px;font-weight:700;color:#0f172a;">건</span>
+                        <span style="font-size:12px;color:#475569;margin-left:6px;">
+                            청약홈 <strong style="color:#1d4ed8;">{today_ah_cnt:,}</strong>건
+                            <span style="color:#cbd5e1;margin:0 6px;">|</span>
+                            LH 청약플러스 <strong style="color:#0f766e;">{today_lh_cnt:,}</strong>건
                         </span>
                     </div>
                 </div>
@@ -373,22 +400,12 @@ def main() -> None:
                     {int(sel_year)}년 {int(sel_month):02d}월 조회 기준
                 </div>
             </div>
-        </div>
-
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:1px solid #e2e8f0;background:#ffffff;border-radius:8px;padding:11px 18px;margin-bottom:16px;font-variant-numeric:tabular-nums;">
-            <div style="display:flex;align-items:baseline;gap:6px;">
-                <span style="font-size:12px;color:#64748b;font-weight:500;">청약홈(아파트)</span>
-                <span style="font-size:15px;font-weight:700;color:#1d4ed8;">{ah_cnt:,}건</span>
-            </div>
-            <span style="font-size:14px;font-weight:700;color:#94a3b8;">+</span>
-            <div style="display:flex;align-items:baseline;gap:6px;">
-                <span style="font-size:12px;color:#64748b;font-weight:500;">LH 청약플러스(접수)</span>
-                <span style="font-size:15px;font-weight:700;color:#0f766e;">{lh_cnt:,}건</span>
-            </div>
-            <span style="font-size:14px;font-weight:700;color:#94a3b8;">=</span>
-            <div style="display:flex;align-items:baseline;gap:6px;">
-                <span style="font-size:12px;color:#475569;font-weight:600;">조회된 전체 일정</span>
-                <span style="font-size:16px;font-weight:800;color:#0f172a;">{total_cnt:,}건</span>
+            <div style="padding:11px 22px;background:#ffffff;display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-variant-numeric:tabular-nums;font-size:12px;">
+                <span style="color:#64748b;">청약홈(아파트) <strong style="font-size:14px;color:#1d4ed8;">{ah_cnt:,}건</strong></span>
+                <span style="font-weight:700;color:#94a3b8;">+</span>
+                <span style="color:#64748b;">LH 청약플러스(접수) <strong style="font-size:14px;color:#0f766e;">{lh_cnt:,}건</strong></span>
+                <span style="font-weight:700;color:#94a3b8;">=</span>
+                <span style="color:#334155;font-weight:600;">조회된 전체 일정 <strong style="font-size:15px;color:#0f172a;">{total_cnt:,}건</strong></span>
             </div>
         </div>
         """,
@@ -402,7 +419,7 @@ def main() -> None:
     with tab_w10:
         end_dt = today + timedelta(days=10)
         within_df = build_within_10_df(today, sources, sel_region, sel_categories, keyword)
-        st.subheader(f"10일 이내 시작 예정 청약 ({today.isoformat()} ~ {end_dt.isoformat()} · {len(within_df)}건)")
+        st.subheader(f"10일 내 청약일정 ({today.isoformat()} ~ {end_dt.isoformat()} · {len(within_df)}건)")
         if within_df.empty:
             st.info("오늘부터 10일 이내에 새로 시작하는 서울·경기 청약 일정이 없습니다.")
         else:
@@ -431,33 +448,37 @@ def main() -> None:
                 src_color = "#1d4ed8" if row["source"] == "청약홈" else "#0f766e"
                 haystack = f"{row['title']} {row['region']}"
                 is_highlight = any(kw in haystack for kw in highlight_keywords)
-                star_html = '<span style="color:#f59e0b;margin-right:5px;" title="주요 관심 지역">★</span>' if is_highlight else ""
-                with st.container(border=True):
-                    st.markdown(
-                        f"""
-                        <div style="display:flex;align-items:flex-start;gap:12px;">
-                            <div style="margin-top:2px;flex-shrink:0;">{logo_img}</div>
-                            <div style="min-width:0;flex:1;">
-                                <div style="font-size:12px;color:#64748b;margin-bottom:2px;">
-                                    <strong style="color:{src_color};">{html.escape(str(row['source']))}</strong>
-                                    · <strong style="color:#0f172a;">{dday}</strong>
-                                    · 시작일 {html.escape(str(row['start_date']))}
-                                    · {_hl(str(row['region']))}
-                                    · {html.escape(str(row['menu_group']))}
-                                    · {html.escape(str(row['category']))}
-                                </div>
-                                <div style="font-size:15px;font-weight:700;color:#0f172a;margin-bottom:4px;">
-                                    {_hl(str(row['title']))}
-                                </div>
-                                <div style="font-size:12px;color:#475569;">
-                                    {star_html}접수기간: {html.escape(str(row['period']))} ·
-                                    <a href="{html.escape(str(row['url']))}" target="_blank" style="color:#1d4ed8;text-decoration:none;font-weight:600;">공고 페이지 열기 ↗</a>
-                                </div>
+                star_desktop = '<span class="w10-star-desktop" title="주요 관심 지역">★</span>' if is_highlight else ""
+                star_mobile = '<span class="w10-star-mobile" title="주요 관심 지역">★</span>' if is_highlight else ""
+                content_bg = "#fffbeb" if is_highlight else "#ffffff"
+                card_border = "rgba(252,211,77,0.85)" if is_highlight else "rgba(226,232,240,0.95)"
+                st.markdown(
+                    f"""
+                    <div style="display:flex;align-items:stretch;border:1px solid {card_border};border-radius:10px;overflow:hidden;margin-bottom:10px;background:#ffffff;box-shadow:0 1px 2px rgba(15,23,42,0.03);">
+                        <div style="width:82px;flex-shrink:0;padding:14px 10px;background:#ffffff;border-right:1px solid #f1f5f9;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;">
+                            <div style="margin-top:2px;">{logo_img}</div>
+                            {star_mobile}
+                        </div>
+                        <div style="min-width:0;flex:1;padding:14px 18px;background:{content_bg};">
+                            <div style="font-size:12px;color:#64748b;margin-bottom:3px;">
+                                <strong style="color:{src_color};">{html.escape(str(row['source']))}</strong>
+                                · <strong style="color:#0f172a;">{dday}</strong><span class="w10-mobile-hide"> · 시작일 {html.escape(str(row['start_date']))}</span>
+                                · {_hl(str(row['region']))}
+                                · {html.escape(str(row['menu_group']))}
+                                · {html.escape(str(row['category']))}
+                            </div>
+                            <div style="font-size:15px;font-weight:700;line-height:1.4;color:#0f172a;margin-bottom:5px;">
+                                {_hl(str(row['title']))}
+                            </div>
+                            <div style="font-size:12px;color:#475569;font-variant-numeric:tabular-nums;">
+                                {star_desktop}접수기간: {html.escape(str(row['period']))} ·
+                                <a href="{html.escape(str(row['url']))}" target="_blank" style="color:#1d4ed8;text-decoration:none;font-weight:600;">공고 페이지 열기 ↗</a>
                             </div>
                         </div>
-                        """,
-                        unsafe_allow_html=True,
-                    )
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
 
     with tab_day:
         if filtered_df.empty:

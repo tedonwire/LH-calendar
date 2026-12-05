@@ -109,19 +109,22 @@ export function WithinTenView({items, todayIso, onSelectItem}: WithinTenViewProp
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border border-slate-200 bg-white rounded-lg px-5 py-3.5">
-        <div>
-          <h2 className="text-sm font-bold text-slate-900">
-            10일 내 청약일정 ({totalStarting.toLocaleString()}건)
+      <div className="flex flex-wrap items-baseline justify-between gap-2 px-1 pt-1">
+        <div className="flex flex-wrap items-baseline gap-2.5">
+          <h2 className="text-base font-bold tracking-tight text-slate-900">
+            10일 내 청약일정
           </h2>
-          <p className="mt-0.5 text-xs text-slate-500 tabular-nums">
-            {todayIso} ~ {endIso} 기간 내 접수가 시작되는 서울·경기 청약 일정입니다.
-          </p>
+          <span className="text-xs font-semibold text-blue-700 tabular-nums">
+            {totalStarting.toLocaleString()}건
+          </span>
         </div>
+        <p className="text-xs text-slate-500 tabular-nums">
+          {todayIso} ~ {endIso} 기간 내 접수 시작 기준
+        </p>
       </div>
 
       {grouped.length === 0 ? (
-        <div className="border border-slate-200 bg-white rounded-lg px-6 py-16 text-center">
+        <div className="border border-slate-200/90 bg-white rounded-xl px-6 py-16 text-center shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
           <p className="text-sm font-semibold text-slate-700">
             오늘부터 10일 이내에 새로 시작하는 청약 일정이 없습니다.
           </p>
@@ -139,11 +142,11 @@ export function WithinTenView({items, todayIso, onSelectItem}: WithinTenViewProp
             return (
               <section
                 key={startDate}
-                className="border border-slate-200 bg-white rounded-lg overflow-hidden"
+                className="border border-slate-200/90 bg-white rounded-xl overflow-hidden shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
               >
                 <div
-                  className={`flex items-center justify-between border-b border-slate-200 px-5 py-3 ${
-                    isToday ? 'bg-blue-50/80' : isImminent ? 'bg-amber-50/70' : 'bg-slate-50'
+                  className={`flex items-center justify-between border-b border-slate-200/80 px-5 py-3 ${
+                    isToday ? 'bg-blue-50/75' : 'bg-slate-50/90'
                   }`}
                 >
                   <div className="flex items-center gap-3 tabular-nums">
@@ -165,19 +168,31 @@ export function WithinTenView({items, todayIso, onSelectItem}: WithinTenViewProp
                   </span>
                 </div>
 
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-slate-200/80">
                   {dayItems.map((item) => {
                     const isAh = item.source === '청약홈';
                     const highlighted = isHighlightArea(item);
                     return (
-                      <div
-                        key={item.id}
-                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-5 py-3.5 hover:bg-slate-50 transition-colors"
-                      >
-                        <div className="flex items-start gap-3 min-w-0">
-                          <div className="mt-0.5 shrink-0">
+                      <div key={item.id} className="flex items-stretch">
+                        <div className="flex flex-col items-center justify-start gap-1.5 w-20 sm:w-22 px-2.5 sm:px-3 py-4 bg-white border-r border-slate-100 shrink-0">
+                          <div className="mt-0.5 flex items-center justify-center">
                             <SourceLogo source={item.source} size="md" />
                           </div>
+                          {highlighted && (
+                            <Star
+                              className="h-4 w-4 shrink-0 fill-amber-400 text-amber-500 sm:hidden"
+                              aria-label="주요 관심 지역"
+                            />
+                          )}
+                        </div>
+
+                        <div
+                          className={`flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pl-3.5 pr-4 sm:pl-4 sm:pr-5 py-4 transition-colors ${
+                            highlighted
+                              ? 'bg-amber-50/85 hover:bg-amber-100/55'
+                              : 'bg-white hover:bg-slate-50/80'
+                          }`}
+                        >
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
                               <span className={`font-semibold ${isAh ? 'text-blue-700' : 'text-teal-700'}`}>
@@ -193,31 +208,33 @@ export function WithinTenView({items, todayIso, onSelectItem}: WithinTenViewProp
                             <button
                               type="button"
                               onClick={() => onSelectItem(item)}
-                              className="mt-1 text-left text-sm font-semibold text-slate-900 hover:text-blue-700 hover:underline cursor-pointer"
+                              className="mt-1 text-left text-sm sm:text-[15px] leading-snug font-semibold text-slate-900 hover:text-blue-700 hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-xs"
                             >
                               {renderHighlightedText(item.title)}
                             </button>
                           </div>
-                        </div>
 
-                        <div className="flex items-center gap-4 shrink-0 text-xs text-slate-500 tabular-nums">
-                          <span className="inline-flex items-center gap-1.5">
-                            {highlighted && (
-                              <Star
-                                className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-500"
-                                aria-label="주요 관심 지역"
-                              />
-                            )}
-                            <span>접수기간 {item.period}</span>
-                          </span>
-                          <a
-                            href={item.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-medium text-slate-700 hover:text-blue-700 whitespace-nowrap"
-                          >
-                            공고문 <ExternalLink className="h-3.5 w-3.5" />
-                          </a>
+                          <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 shrink-0 text-xs text-slate-500 tabular-nums">
+                            <span className="inline-flex items-center gap-1.5">
+                              {highlighted && (
+                                <Star
+                                  className="hidden sm:inline-block h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-500"
+                                  aria-label="주요 관심 지역"
+                                />
+                              )}
+                              <span>접수기간 {item.period}</span>
+                            </span>
+                            <a
+                              href={item.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 font-medium text-slate-700 hover:text-blue-700 transition-colors whitespace-nowrap ${
+                                highlighted ? 'hover:bg-white/80' : 'hover:bg-slate-100'
+                              }`}
+                            >
+                              공고문 <ExternalLink className="h-3.5 w-3.5" />
+                            </a>
+                          </div>
                         </div>
                       </div>
                     );

@@ -75,8 +75,8 @@ export function CalendarGrid({
   return (
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
       {/* Monthly 7-column calendar */}
-      <div className="xl:col-span-8 border border-slate-200 bg-white rounded-lg overflow-hidden">
-        <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50">
+      <div className="xl:col-span-8 border border-slate-200/90 bg-white rounded-xl overflow-hidden shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+        <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50/90">
           {WEEKDAYS.map((dayName, idx) => (
             <div
               key={dayName}
@@ -89,10 +89,10 @@ export function CalendarGrid({
           ))}
         </div>
 
-        <div className="grid grid-cols-7 divide-x divide-y divide-slate-200 border-t-0">
+        <div className="grid grid-cols-7 divide-x divide-y divide-slate-200/80 border-t-0">
           {cells.map((cell, idx) => {
             if (!cell.day || !cell.iso) {
-              return <div key={`empty-${idx}`} className="min-h-[120px] bg-slate-50/70" />;
+              return <div key={`empty-${idx}`} className="min-h-[120px] bg-slate-50/60" />;
             }
 
             const dayItems = byDate.get(cell.iso) ?? [];
@@ -120,9 +120,9 @@ export function CalendarGrid({
                 aria-label={`${cell.iso} 일정 ${dayItems.length}건`}
                 className={`min-h-[128px] p-2 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600 ${
                   isSelected
-                    ? 'bg-blue-50/60 ring-1 ring-inset ring-blue-500'
+                    ? 'bg-blue-50/65 ring-2 ring-inset ring-blue-600/80'
                     : isToday
-                      ? 'bg-slate-50'
+                      ? 'bg-slate-50/90'
                       : 'bg-white hover:bg-slate-50/80'
                 }`}
               >
@@ -131,7 +131,7 @@ export function CalendarGrid({
                     <span
                       className={`text-xs font-semibold tabular-nums ${
                         isToday
-                          ? 'inline-flex h-5 w-5 items-center justify-center rounded bg-blue-700 text-white'
+                          ? 'inline-flex h-5 w-5 items-center justify-center rounded-md bg-blue-700 text-white'
                           : holidayName || isSunday
                             ? 'text-red-600'
                             : isSaturday
@@ -177,10 +177,10 @@ export function CalendarGrid({
                           onSelectItem(item);
                         }}
                         title={`${item.source} · ${item.region} · ${item.category} · ${item.title}`}
-                        className={`flex items-center gap-1.5 w-full rounded px-1.5 py-1 text-left text-[11px] leading-tight transition-colors cursor-pointer ${
+                        className={`flex items-center gap-1.5 w-full rounded-md px-1.5 py-1 text-left text-[11px] leading-tight transition-colors cursor-pointer ${
                           isAh
-                            ? 'bg-blue-50 text-blue-900 hover:bg-blue-100'
-                            : 'bg-teal-50 text-teal-950 hover:bg-teal-100'
+                            ? 'bg-blue-50/90 text-blue-900 hover:bg-blue-100'
+                            : 'bg-teal-50/90 text-teal-950 hover:bg-teal-100'
                         }`}
                       >
                         <SourceLogo source={item.source} size="xs" />
@@ -204,9 +204,9 @@ export function CalendarGrid({
       {/* Right day inspector panel */}
       <aside
         aria-label="선택한 날짜의 전체 일정"
-        className="xl:col-span-4 border border-slate-200 bg-white rounded-lg overflow-hidden xl:sticky xl:top-4"
+        className="xl:col-span-4 border border-slate-200/90 bg-white rounded-xl overflow-hidden xl:sticky xl:top-20 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
       >
-        <div className="border-b border-slate-200 bg-slate-50 px-5 py-3.5 flex items-center justify-between gap-2">
+        <div className="border-b border-slate-200/80 bg-slate-50/90 px-5 py-3.5 flex items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-bold text-slate-900 tabular-nums">
               {selectedDate} 일정
