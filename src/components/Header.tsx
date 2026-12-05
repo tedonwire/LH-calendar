@@ -34,7 +34,7 @@ export function Header({activeTab, onTabChange, onRefresh, isLoading}: HeaderPro
 
         <nav
           aria-label="주요 메뉴"
-          className="hidden md:flex items-center gap-1 p-1 rounded-lg bg-slate-100/90 border border-slate-200/80"
+          className="hidden md:flex items-center gap-2"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;
@@ -43,10 +43,10 @@ export function Header({activeTab, onTabChange, onRefresh, isLoading}: HeaderPro
                 key={item.id}
                 type="button"
                 onClick={() => onTabChange(item.id)}
-                className={`px-3.5 py-1.5 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                className={`px-3.5 py-1.5 text-xs rounded-lg border transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                   isActive
-                    ? 'bg-white text-blue-700 font-bold shadow-xs border border-blue-100'
-                    : 'text-slate-600 font-medium border border-transparent hover:text-slate-900 hover:bg-white/60'
+                    ? 'bg-blue-700 text-white font-bold border-blue-800 shadow-[0_3px_8px_rgba(29,78,216,0.28)]'
+                    : 'bg-white text-slate-700 font-semibold border-slate-200/90 shadow-xs hover:text-slate-900 hover:border-slate-300 hover:shadow-sm'
                 }`}
               >
                 {item.label}
@@ -69,7 +69,7 @@ export function Header({activeTab, onTabChange, onRefresh, isLoading}: HeaderPro
       </div>
 
       {/* Mobile navigation strip */}
-      <nav aria-label="모바일 메뉴" className="flex md:hidden border-t border-slate-100 px-3 py-2 bg-slate-50/70 overflow-x-auto gap-1.5">
+      <nav aria-label="모바일 메뉴" className="flex md:hidden border-t border-slate-100 px-3 py-2 bg-slate-50/70 overflow-x-auto gap-2">
         {NAV_ITEMS.map((item) => {
           const isActive = activeTab === item.id;
           return (
@@ -77,10 +77,10 @@ export function Header({activeTab, onTabChange, onRefresh, isLoading}: HeaderPro
               key={item.id}
               type="button"
               onClick={() => onTabChange(item.id)}
-              className={`px-3 py-1.5 text-xs rounded-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 text-xs rounded-lg border whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                 isActive
-                  ? 'bg-white text-blue-700 font-bold border border-blue-200/80 shadow-xs'
-                  : 'text-slate-600 font-medium border border-transparent hover:bg-white/70 hover:text-slate-900'
+                  ? 'bg-blue-700 text-white font-bold border-blue-800 shadow-[0_3px_8px_rgba(29,78,216,0.28)]'
+                  : 'bg-white text-slate-700 font-semibold border-slate-200/90 shadow-xs hover:text-slate-900 hover:border-slate-300'
               }`}
             >
               {item.label}

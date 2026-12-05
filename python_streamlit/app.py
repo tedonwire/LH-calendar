@@ -63,217 +63,229 @@ def _compact_html(raw: str) -> str:
     return " ".join(line.strip() for line in raw.splitlines() if line.strip())
 
 
-st.markdown(
-    "\n".join(
-        line.strip()
-        for line in """
-    <style>
-    header[data-testid="stHeader"],
-    [data-testid="stHeader"] {
-        border-bottom: 1px solid rgba(148, 163, 184, 0.28) !important;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
-        backdrop-filter: blur(8px) !important;
-    }
-    section[data-testid="stMain"]::before,
-    section.main::before {
-        content: "청약 캘린더";
-        position: fixed;
-        top: 0;
-        height: 3.75rem;
-        z-index: 999991;
-        display: flex;
-        align-items: center;
-        padding-left: 1.5rem;
-        font-size: 17px;
-        font-weight: 800;
-        letter-spacing: -0.02em;
-        color: inherit;
-        pointer-events: none;
-        white-space: nowrap;
-    }
-    section[data-testid="stMain"]:has([data-testid="stExpandSidebarButton"])::before,
-    .stApp:has([data-testid="stSidebar"][aria-expanded="false"]) section[data-testid="stMain"]::before,
-    .stApp:has([data-testid="stSidebarCollapsedControl"]) section[data-testid="stMain"]::before,
-    .stApp:has([data-testid="stSidebar"][aria-expanded="false"]) section.main::before {
-        padding-left: 3.5rem;
-    }
-    @media (max-width: 767px) {
-        section[data-testid="stMain"]::before,
-        section.main::before {
-            padding-left: 3.5rem;
-        }
-    }
-    .block-container,
-    .stMainBlockContainer {
-        padding-top: 4.1rem !important;
-        padding-bottom: 2rem !important;
-    }
-    .stElementContainer:has(> [data-testid="stMarkdownContainer"] style),
-    .element-container:has(> div > style) {
-        display: none !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-    .stApp [data-testid="stTabs"] [role="tablist"],
-    .stApp [data-testid="stTabs"] [data-baseweb="tab-list"],
-    .stApp .stTabs div[data-baseweb="tab-list"],
-    div[data-baseweb="tab-list"] {
-        gap: 6px !important;
-        background: #f1f5f9 !important;
-        padding: 5px !important;
-        border-radius: 10px !important;
-        border: 1px solid #e2e8f0 !important;
-        overflow-x: auto !important;
-        flex-wrap: nowrap !important;
-    }
-    .stApp [data-testid="stTabs"] button[role="tab"],
-    .stApp [data-testid="stTabs"] button[data-baseweb="tab"],
-    .stApp .stTabs button[data-baseweb="tab"],
-    button[data-baseweb="tab"] {
-        height: auto !important;
-        padding: 7px 14px !important;
-        border-radius: 7px !important;
-        border: 1px solid transparent !important;
-        background: transparent !important;
-        color: #475569 !important;
-        font-weight: 600 !important;
-        font-size: 13px !important;
-        white-space: nowrap !important;
-        transition: background 0.15s ease, color 0.15s ease !important;
-    }
-    .stApp [data-testid="stTabs"] button[role="tab"] *,
-    .stApp [data-testid="stTabs"] button[data-baseweb="tab"] p,
-    .stApp .stTabs button[data-baseweb="tab"] p,
-    button[data-baseweb="tab"] p {
-        font-size: 13px !important;
-        font-weight: inherit !important;
-        color: inherit !important;
-        margin: 0 !important;
-    }
-    .stApp [data-testid="stTabs"] button[role="tab"]:hover,
-    .stApp [data-testid="stTabs"] button[data-baseweb="tab"]:hover,
-    .stApp .stTabs button[data-baseweb="tab"]:hover,
-    button[data-baseweb="tab"]:hover {
-        color: #0f172a !important;
-        background: rgba(255, 255, 255, 0.75) !important;
-    }
-    .stApp [data-testid="stTabs"] button[role="tab"][aria-selected="true"],
-    .stApp [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"],
-    .stApp .stTabs button[data-baseweb="tab"][aria-selected="true"],
-    button[data-baseweb="tab"][aria-selected="true"] {
-        background: #ffffff !important;
-        color: #1d4ed8 !important;
-        font-weight: 700 !important;
-        border-color: #dbeafe !important;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08) !important;
-    }
-    .stApp [data-testid="stTabs"] button[role="tab"][aria-selected="true"] *,
-    .stApp [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] p {
-        color: #1d4ed8 !important;
-    }
-    .stApp [data-testid="stTabs"] [data-baseweb="tab-highlight"],
-    .stApp [data-testid="stTabs"] [data-baseweb="tab-border"],
-    .stApp .stTabs [data-baseweb="tab-highlight"],
-    .stApp .stTabs [data-baseweb="tab-border"],
-    div[data-baseweb="tab-highlight"],
-    div[data-baseweb="tab-border"] {
-        display: none !important;
-        height: 0 !important;
-        background: transparent !important;
-    }
-    .cal-grid {
-        display: grid;
-        grid-template-columns: repeat(7, minmax(0, 1fr));
-        border-top: 1px solid #e2e8f0;
-        border-left: 1px solid #e2e8f0;
-        background: #ffffff;
-    }
-    .cal-head {
-        padding: 10px 12px;
-        font-size: 13px;
-        font-weight: 700;
-        text-align: center;
-        background: #f8fafc;
-        border-right: 1px solid #e2e8f0;
-        border-bottom: 1px solid #e2e8f0;
-        color: #334155;
-    }
-    .cal-cell {
-        min-height: 135px;
-        padding: 8px;
-        border-right: 1px solid #e2e8f0;
-        border-bottom: 1px solid #e2e8f0;
-        vertical-align: top;
-        background: #ffffff;
-    }
-    .cal-cell.empty {
-        background: #f8fafc;
-    }
-    .cal-cell.today {
-        background: #eff6ff;
-    }
-    .cal-day-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 6px;
-        font-size: 13px;
-        font-weight: 700;
-        font-variant-numeric: tabular-nums;
-    }
-    .cal-item {
-        display: block;
-        padding: 4px 6px;
-        margin-bottom: 4px;
-        border-radius: 4px;
-        font-size: 11px;
-        line-height: 1.35;
-        text-decoration: none;
-        border: 1px solid #e2e8f0;
-        color: #0f172a;
-        background: #f8fafc;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-    .cal-item.ah {
-        background: #eff6ff;
-        border-color: #bfdbfe;
-        color: #1e3a8a;
-    }
-    .cal-item.lh {
-        background: #f0fdfa;
-        border-color: #99f6e4;
-        color: #134e4a;
-    }
-    .w10-char-mobile {
+_CUSTOM_CSS = """
+<style>
+header[data-testid="stHeader"],
+[data-testid="stHeader"] {
+    border-bottom: 1px solid rgba(148, 163, 184, 0.28) !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+    backdrop-filter: blur(8px) !important;
+}
+header[data-testid="stHeader"]::after,
+[data-testid="stHeader"]::after {
+    content: "청약 캘린더";
+    position: absolute;
+    top: 0;
+    left: 3.5rem;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: inherit;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 99999;
+}
+[data-testid="stSidebarHeader"]::before {
+    content: "청약 캘린더";
+    display: flex;
+    align-items: center;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: inherit;
+    white-space: nowrap;
+    margin-right: auto;
+    padding-left: 0.25rem;
+}
+@media (min-width: 768px) {
+    .stApp:has([data-testid="stSidebar"][aria-expanded="true"]) header[data-testid="stHeader"]::after {
         display: none;
     }
-    .w10-star-desktop {
-        display: inline;
-        color: #f59e0b;
-        margin-right: 5px;
-    }
+}
+.block-container,
+.stMainBlockContainer {
+    padding-top: 4.1rem !important;
+    padding-bottom: 2rem !important;
+}
+.stElementContainer:has([data-testid="stMarkdownContainer"] style),
+.stElementContainer:has(style),
+.element-container:has(style) {
+    display: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+.stTabs [data-baseweb="tab-list"],
+[data-baseweb="tab-list"],
+[role="tablist"] {
+    gap: 8px !important;
+    background: transparent !important;
+    padding: 4px 2px 8px 2px !important;
+    border: none !important;
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+}
+.stTabs [data-baseweb="tab"],
+.stTabs [role="tab"],
+[data-baseweb="tab"],
+[role="tab"] {
+    height: auto !important;
+    padding: 8px 14px !important;
+    margin: 0 !important;
+    border-radius: 9px !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    color: #475569 !important;
+    font-weight: 600 !important;
+    font-size: 13px !important;
+    white-space: nowrap !important;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.05) !important;
+    transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease !important;
+}
+.stTabs [data-baseweb="tab"] p,
+.stTabs [data-baseweb="tab"] span,
+.stTabs [data-baseweb="tab"] div,
+.stTabs [role="tab"] p,
+[data-baseweb="tab"] p {
+    font-size: 13px !important;
+    font-weight: inherit !important;
+    color: inherit !important;
+    margin: 0 !important;
+}
+.stTabs [data-baseweb="tab"]:hover,
+.stTabs [role="tab"]:hover,
+[data-baseweb="tab"]:hover {
+    color: #0f172a !important;
+    border-color: #94a3b8 !important;
+    background: #f8fafc !important;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12) !important;
+}
+.stTabs [data-baseweb="tab"][aria-selected="true"],
+.stTabs [role="tab"][aria-selected="true"],
+.stTabs [aria-selected="true"],
+[data-baseweb="tab"][aria-selected="true"] {
+    background: #1d4ed8 !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+    border-color: #1e40af !important;
+    box-shadow: 0 4px 10px rgba(29, 78, 216, 0.30), 0 1px 3px rgba(15, 23, 42, 0.12) !important;
+}
+.stTabs [aria-selected="true"] p,
+.stTabs [aria-selected="true"] span,
+.stTabs [aria-selected="true"] div,
+[data-baseweb="tab"][aria-selected="true"] p {
+    color: #ffffff !important;
+    font-weight: 800 !important;
+}
+.stTabs [data-baseweb="tab-highlight"],
+.stTabs [data-baseweb="tab-border"],
+[data-baseweb="tab-highlight"],
+[data-baseweb="tab-border"] {
+    display: none !important;
+    height: 0 !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    background: transparent !important;
+}
+.cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    border-top: 1px solid #e2e8f0;
+    border-left: 1px solid #e2e8f0;
+    background: #ffffff;
+}
+.cal-head {
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    background: #f8fafc;
+    border-right: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+}
+.cal-cell {
+    min-height: 135px;
+    padding: 8px;
+    border-right: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: top;
+    background: #ffffff;
+}
+.cal-cell.empty {
+    background: #f8fafc;
+}
+.cal-cell.today {
+    background: #eff6ff;
+}
+.cal-day-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.cal-item {
+    display: block;
+    padding: 4px 6px;
+    margin-bottom: 4px;
+    border-radius: 4px;
+    font-size: 11px;
+    line-height: 1.35;
+    text-decoration: none;
+    border: 1px solid #e2e8f0;
+    color: #0f172a;
+    background: #f8fafc;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.cal-item.ah {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #1e3a8a;
+}
+.cal-item.lh {
+    background: #f0fdfa;
+    border-color: #99f6e4;
+    color: #134e4a;
+}
+.w10-char-mobile {
+    display: none;
+}
+.w10-star-desktop {
+    display: inline;
+    color: #f59e0b;
+    margin-right: 5px;
+}
+.w10-mobile-hide {
+    display: inline;
+}
+@media (max-width: 767px) {
     .w10-mobile-hide {
-        display: inline;
+        display: none !important;
     }
-    @media (max-width: 767px) {
-        .w10-mobile-hide {
-            display: none !important;
-        }
-        .w10-star-desktop {
-            display: none !important;
-        }
-        .w10-char-mobile {
-            display: block !important;
-        }
+    .w10-star-desktop {
+        display: none !important;
     }
-    </style>
-    """.splitlines()
-        if line.strip()
-    ),
-    unsafe_allow_html=True,
-)
+    .w10-char-mobile {
+        display: block !important;
+    }
+}
+</style>
+"""
+
+if hasattr(st, "html"):
+    st.html(_CUSTOM_CSS)
+else:
+    st.markdown(
+        "\n".join(line.strip() for line in _CUSTOM_CSS.splitlines() if line.strip()),
+        unsafe_allow_html=True,
+    )
 
 
 @st.cache_data(ttl=300, show_spinner="서울·경기 청약 일정을 수집하는 중입니다...")
