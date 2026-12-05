@@ -180,7 +180,7 @@ export function WithinTenView({items, todayIso, onSelectItem}: WithinTenViewProp
                           </div>
                           {highlighted && (
                             <Star
-                              className="h-4 w-4 shrink-0 fill-amber-400 text-amber-500 sm:hidden"
+                              className="h-8 w-8 shrink-0 fill-amber-400 text-amber-500 sm:hidden"
                               aria-label="주요 관심 지역"
                             />
                           )}

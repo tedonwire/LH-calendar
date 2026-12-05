@@ -133,7 +133,7 @@ st.markdown(
     .w10-star-mobile {
         display: none;
         color: #f59e0b;
-        font-size: 15px;
+        font-size: 30px;
         line-height: 1;
     }
     .w10-star-desktop {
@@ -338,10 +338,6 @@ def main() -> None:
     today = date.today()
 
     st.title("청약 캘린더")
-    st.caption(
-        "수집 기준: 청약홈(공급유형: 아파트 · 서울/경기) 및 "
-        "LH 청약플러스(공급유형: 임대주택/분양주택 · 구분: 접수 · 서울/경기)"
-    )
 
     with st.sidebar:
         st.header("조회 조건")
@@ -405,16 +401,18 @@ def main() -> None:
                         </span>
                     </div>
                 </div>
-                <div style="font-size:12px;color:#64748b;font-variant-numeric:tabular-nums;">
+            </div>
+            <div style="padding:11px 22px;background:#ffffff;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums;font-size:12px;">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+                    <span style="color:#334155;font-weight:600;">조회된 전체 일정 <strong style="font-size:15px;color:#0f172a;">{total_cnt:,}건</strong></span>
+                    <span style="font-weight:700;color:#94a3b8;">=</span>
+                    <span style="color:#64748b;">청약홈(아파트) <strong style="font-size:14px;color:#1d4ed8;">{ah_cnt:,}건</strong></span>
+                    <span style="font-weight:700;color:#94a3b8;">+</span>
+                    <span style="color:#64748b;">LH 청약플러스(접수) <strong style="font-size:14px;color:#0f766e;">{lh_cnt:,}건</strong></span>
+                </div>
+                <div style="font-size:12px;color:#64748b;">
                     {int(sel_year)}년 {int(sel_month):02d}월 조회 기준
                 </div>
-            </div>
-            <div style="padding:11px 22px;background:#ffffff;display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-variant-numeric:tabular-nums;font-size:12px;">
-                <span style="color:#64748b;">청약홈(아파트) <strong style="font-size:14px;color:#1d4ed8;">{ah_cnt:,}건</strong></span>
-                <span style="font-weight:700;color:#94a3b8;">+</span>
-                <span style="color:#64748b;">LH 청약플러스(접수) <strong style="font-size:14px;color:#0f766e;">{lh_cnt:,}건</strong></span>
-                <span style="font-weight:700;color:#94a3b8;">=</span>
-                <span style="color:#334155;font-weight:600;">조회된 전체 일정 <strong style="font-size:15px;color:#0f172a;">{total_cnt:,}건</strong></span>
             </div>
         </div>
         """
@@ -574,6 +572,12 @@ def main() -> None:
                 file_name=f"subscription_seoul_gyeonggi_{int(sel_year)}_{int(sel_month):02d}.csv",
                 mime="text/csv",
             )
+
+    st.divider()
+    st.caption(
+        "수집 기준: 청약홈(공급유형: 아파트 · 서울/경기) 및 "
+        "LH 청약플러스(공급유형: 임대주택/분양주택 · 구분: 접수 · 서울/경기)"
+    )
 
 
 if __name__ == "__main__":

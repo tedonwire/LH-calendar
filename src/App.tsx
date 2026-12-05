@@ -306,7 +306,7 @@ export default function App() {
 
       <footer className="border-t border-slate-200/80 bg-white">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-4 text-xs text-slate-500">
-          <span>데이터 출처: 한국부동산원 청약홈(applyhome.co.kr) · 한국토지주택공사 LH 청약플러스(apply.lh.or.kr)</span>
+          <span>수집 기준: 청약홈(공급유형: 아파트 · 서울/경기) 및 LH 청약플러스(공급유형: 임대주택/분양주택 · 구분: 접수 · 서울/경기)</span>
           <span>Python · Streamlit 로컬 프로젝트 포함 (/python_streamlit)</span>
         </div>
       </footer>
